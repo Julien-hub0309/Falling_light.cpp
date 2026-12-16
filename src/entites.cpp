@@ -7,25 +7,112 @@
 namespace Armes {
 static ArmeP mk() { return std::make_shared<Arme>(); }
 ArmeP fusil() { auto a = mk(); a->nom = a->modele = "AR-15"; a->degats = 15; a->cadence = .09f; a->chargeur = a->munitions = 30; a->reserve = 120; a->portee = 130; a->dispersion = .014f; a->autom = true; a->t_recharge = 1.5f; a->zoom = 62; a->ads_prec = .35f; a->vue = {.32f, -.28f, .7f}; a->recul = .06f; a->pref = 22; a->trace = {1, .85f, .3f, 1}; return a; }
-ArmeP smg() { auto a = mk(); a->nom = a->modele = "Kriss Vector"; a->degats = 9; a->cadence = .055f; a->chargeur = a->munitions = 33; a->reserve = 165; a->portee = 90; a->dispersion = .03f; a->autom = true; a->t_recharge = 1.3f; a->zoom = 72; a->ads_prec = .4f; a->vue = {.3f, -.27f, .6f}; a->recul = .04f; a->pref = 12; a->trace = {.3f, .95f, 1, 1}; return a; }
+ArmeP smg() { auto a = mk(); a->nom = a->modele = "Kriss Vector"; a->degats = 13; a->cadence = .055f; a->chargeur = a->munitions = 35; a->reserve = 210; a->portee = 105; a->dispersion = .026f; a->autom = true; a->t_recharge = 1.3f; a->zoom = 72; a->ads_prec = .4f; a->vue = {.3f, -.27f, .6f}; a->recul = .04f; a->pref = 12; a->trace = {.3f, .95f, 1, 1}; return a; }
 ArmeP sniper() { auto a = mk(); a->nom = a->modele = "DRS-50"; a->degats = 95; a->cadence = 1.2f; a->chargeur = a->munitions = 5; a->reserve = 20; a->portee = 300; a->dispersion = .06f; a->t_recharge = 2.4f; a->zoom = 20; a->ads_prec = .05f; a->vue = {.3f, -.28f, .9f}; a->recul = .2f; a->pref = 45; a->trace = {.85f, .93f, 1, 1}; a->ep = .05f; return a; }
 ArmeP shotgun() { auto a = mk(); a->nom = a->modele = "Pompe"; a->degats = 9; a->plombs = 8; a->cadence = .85f; a->chargeur = a->munitions = 6; a->reserve = 30; a->portee = 40; a->dispersion = .07f; a->t_recharge = 2.0f; a->zoom = 80; a->ads_prec = .55f; a->vue = {.32f, -.28f, .7f}; a->recul = .15f; a->pref = 8; a->trace = {1, .55f, .15f, 1}; a->ep = .03f; return a; }
 ArmeP pistolet() { auto a = mk(); a->nom = a->modele = "Pistolet"; a->degats = 17; a->cadence = .2f; a->chargeur = a->munitions = 12; a->reserve = 60; a->portee = 80; a->dispersion = .012f; a->t_recharge = 1.0f; a->zoom = 78; a->ads_prec = .3f; a->vue = {.3f, -.25f, .55f}; a->recul = .05f; a->pref = 14; a->trace = {1, .96f, .8f, 1}; return a; }
 ArmeP couteau() { auto a = mk(); a->nom = a->modele = "Couteau"; a->degats = 34; a->cadence = .55f; a->chargeur = a->munitions = 0; a->reserve = 0; a->portee = 3; a->dispersion = 0; a->t_recharge = 0; a->zoom = 0; a->ads_prec = 1; a->vue = {.32f, -.3f, .62f}; a->recul = 0; a->pref = 2.2f; a->trace = {1, .25f, .25f, 1}; a->melee = true; a->bruit = 0; return a; }
+ArmeP poings() { auto a = mk(); a->nom = a->modele = "Mains nues"; a->degats = 0; a->cadence = .6f; a->chargeur = a->munitions = 0; a->reserve = 0; a->portee = 2; a->dispersion = 0; a->t_recharge = 0; a->zoom = 0; a->ads_prec = 1; a->recul = 0; a->pref = 1.5f; a->melee = true; a->bruit = 0; return a; }
+ArmeP roquettes() { auto a = mk(); a->nom = a->modele = "Lance-roquettes"; a->degats = 30; a->cadence = 1.1f; a->chargeur = a->munitions = 4; a->reserve = 16; a->portee = 180; a->dispersion = .01f; a->t_recharge = 2.6f; a->zoom = 70; a->ads_prec = .3f; a->vue = {.32f, -.3f, .8f}; a->recul = .22f; a->pref = 28; a->trace = {1, .6f, .2f, 1}; a->ep = .08f; a->explosif = true; a->exp_rayon = 5; a->exp_degats = 70; return a; }
 ArmeP epee() { auto a = mk(); a->nom = a->modele = "Épée"; a->degats = 120; a->cadence = .9f; a->chargeur = a->munitions = 0; a->reserve = 0; a->portee = 7; a->dispersion = 0; a->t_recharge = 0; a->zoom = 0; a->ads_prec = 1; a->vue = {.9f, -.75f, 1.5f}; a->recul = 0; a->pref = 5; a->trace = {1, .35f, .1f, 1}; a->melee = true; a->titan = true; a->bruit = 0; return a; }
 ArmeP pour_titan(const ArmeP& s) {
     if (s->melee) return epee();
     auto t = std::make_shared<Arme>(*s); t->titan = true; t->nom = s->nom + " TITAN"; t->degats = s->degats * 3; t->cadence = s->cadence * 1.15f;
     t->chargeur = t->munitions = s->chargeur * 3; t->reserve = -1; t->t_recharge = s->t_recharge * .8f; t->portee = s->portee * 1.4f; t->dispersion = s->dispersion * .7f;
-    t->recul = s->recul * 2; t->ep = s->ep * 4; t->pref = s->pref * 1.4f; t->vue = {.95f, -.85f, 1.5f}; t->cool = t->rech = 0; return t;
+    t->recul = s->recul * 2; t->ep = s->ep * 4; t->pref = s->pref * 1.4f; t->vue = {.95f, -.85f, 1.5f}; t->cool = t->rech = 0; t->exp_degats = s->exp_degats * 2.2f; t->exp_rayon = s->exp_rayon * 1.2f; return t;
 }
 ArmeP par_nom(const std::string& n) { if (n == "AR-15") return fusil(); if (n == "Kriss Vector") return smg(); if (n == "DRS-50") return sniper(); return shotgun(); }
 }
-const Classe CLASSES[4] = {{"ASSAUT", "AR-15\n2 grenades\nPolyvalent", 0, "frag", 2, 100, 1.0f}, {"TACTIC", "Kriss Vector\n2 grenades\nRapide (+10%)", 1, "frag", 2, 90, 1.1f},
+const Classe CLASSES[4] = {{"ASSAUT", "AR-15\n2 grenades\nPolyvalent", 0, "frag", 2, 100, 1.0f}, {"TACTIC", "Kriss Vector (+ degats)\n2 grenades\nRapide (+10%)", 1, "frag", 2, 90, 1.1f},
                            {"SNIPER", "DRS-50 (lunette)\n2 fumigenes\nLongue portee", 2, "fumigene", 2, 85, 1.0f}, {"BRECHE", "Fusil a pompe\nResistant (120 PV)\nLent (-8%)", 3, "frag", 3, 120, .92f}};
-const Classe CLASSE_PARCOURS = {"COUREUR", "Couteau uniquement", -1, "frag", 0, 100, 1.1f};
+const Classe CLASSE_PARCOURS = {"COUREUR", "Couteau et pistolet", -1, "frag", 0, 100, 1.1f};
+const Classe CLASSE_SURVIE = {"SURVIVANT", "Aucune arme : kits de soin et d'armure", -1, "frag", 0, 100, 1.12f};
 const Classe* classe_aleatoire() { return &CLASSES[RG.randbelow(4)]; }
 ArmeP arme_classe(const Classe* c) { int k = c ? c->primaire : 0; return k == 1 ? Armes::smg() : (k == 2 ? Armes::sniper() : (k == 3 ? Armes::shotgun() : Armes::fusil())); }
+
+// ====================================================================== personnalisation
+const char* const CAP_NOMS[CAP_NB] = {"GRAPPIN", "SONDE RADAR", "BOUCLIER PORTATIF", "BOOST DE VITESSE"};
+const char* const CAP_DESC[CAP_NB] = {"Accroche le point vise et te tracte (recharge 3 s)", "Revele pilotes, zombies et Titans a travers les murs (10 s, recharge 24 s)",
+                                      "Dome d'energie : arrete les tirs et les coups (14 s, recharge 28 s)", "+50 % de vitesse pendant 6 s (recharge 20 s)"};
+const char* const OPTIQUE_NOMS[NB_OPTIQUE] = {"AUCUNE", "POINT ROUGE", "HOLOGRAPHIQUE", "LUNETTE 4x", "ACOG 3x", "LUNETTE 8x"};
+const char* const OPTIQUE_DESC[NB_OPTIQUE] = {"Organes de visee d'origine (hausse et guidon)", "Reflex : cadre ouvert, point rouge, visee +15 %", "Reticule holographique, visee +30 %, leger zoom",
+                                              "Lunette 4x : gros zoom, vue en lunette", "Tube ACOG : zoom 3x, reticule ambre, vue degagee", "Lunette 8x : zoom extreme, tres lente a viser"};
+const char* const CANON_NOMS[NB_CANON] = {"AUCUN", "SILENCIEUX", "COMPENSATEUR", "FREIN DE BOUCHE", "CANON LONG"};
+const char* const CANON_DESC[NB_CANON] = {"", "Tirs discrets (n'attire plus les zombies), -8 % degats, -10 % portee", "Recul -45 %, dispersion -8 %", "Recul -35 %, dispersion +5 %", "Portee +20 %, degats +4 %, dispersion -8 %"};
+const char* const POIGNEE_NOMS[NB_POIGNEE] = {"AUCUNE", "VERTICALE", "ANGULAIRE", "STABILISATRICE"};
+const char* const POIGNEE_DESC[NB_POIGNEE] = {"", "Recul -30 %", "Dispersion -15 %, rechargement +8 %", "Recul -22 %, dispersion -8 %, rechargement +12 %"};
+const char* const CHARGEUR_NOMS[NB_CHARGEUR] = {"STANDARD", "ETENDU", "RAPIDE", "TAMBOUR"};
+const char* const CHARGEUR_DESC[NB_CHARGEUR] = {"", "+50 % de munitions par chargeur, rechargement +20 %", "Deux chargeurs accoles : rechargement -40 %, -15 % de munitions", "x2,2 de munitions, rechargement +50 %"};
+const char* const CROSSE_NOMS[NB_CROSSE] = {"D'ORIGINE", "APPUI-JOUE", "RENFORCEE"};
+const char* const CROSSE_DESC[NB_CROSSE] = {"", "Dispersion -7 %, visee +15 %", "Recul -22 %, dispersion -5 %"};
+const char* const MUNITIONS_NOMS[NB_MUNITIONS] = {"STANDARD", "PERFORANTES", "HAUTE CADENCE"};
+const char* const MUNITIONS_DESC[NB_MUNITIONS] = {"", "Degats +12 %, recul +10 % (bande orange)", "Cadence +15 %, dispersion +8 % (bande jaune)"};
+Loadout LOADOUTS[NB_LOADOUTS]; int LOADOUT_LIBRE = 4;
+ClassePerso CLASSES_PERSO[NB_PERSO] = {{"PERSO 1", 0, 0}, {"PERSO 2", 1, 2}, {"PERSO 3", 2, 0}, {"PERSO 4", 3, 1}, {"PERSO 5", 0, 1}};
+Classe CLASSES_PERSO_C[NB_PERSO];
+const char* const PROFIL_NOMS[3] = {"EQUILIBRE", "ROBUSTE", "RAPIDE"};
+const char* const PROFIL_DESC[3] = {"100 PV, vitesse normale", "120 PV, vitesse -8 %", "90 PV, vitesse +10 %"};
+const char* const PRIMAIRE_NOMS[4] = {"AR-15", "Kriss Vector", "DRS-50", "Pompe"};
+void perso_sync() {
+    static std::string desc[NB_PERSO]; static const float HPS[3] = {100, 120, 90}, VIT[3] = {1.0f, .92f, 1.1f};
+    for (int i = 0; i < NB_PERSO; i++) {
+        ClassePerso& p = CLASSES_PERSO[i]; p.primaire = std::clamp(p.primaire, 0, 3); p.profil = std::clamp(p.profil, 0, 2);
+        desc[i] = std::string(PRIMAIRE_NOMS[p.primaire]) + "\n" + PROFIL_NOMS[p.profil] + "\nClasse personnalisee";
+        CLASSES_PERSO_C[i] = {p.nom.c_str(), desc[i].c_str(), p.primaire, "frag", 2, HPS[p.profil], VIT[p.profil]};
+    }
+}
+Loadout* loadout_de(const Pilote* p, const Classe* c) {
+    if (p != G::joueur) return nullptr;
+    int i = LOADOUT_LIBRE;
+    if (c >= CLASSES && c < CLASSES + 4) i = (int)(c - CLASSES);
+    else if (c >= CLASSES_PERSO_C && c < CLASSES_PERSO_C + NB_PERSO) i = 5 + (int)(c - CLASSES_PERSO_C);
+    return &LOADOUTS[std::clamp(i, 0, NB_LOADOUTS - 1)];
+}
+void appliquer_accessoires(Arme& a, const Accessoires& x) {
+    a.acc_o = x.optique; a.acc_c = x.canon; a.acc_p = x.poignee; a.acc_ch = x.chargeur; a.acc_cr = x.crosse; a.acc_mu = x.munitions; a.acc_l = x.laser;
+    bool sniper = a.modele == "DRS-50";                             // le DRS-50 garde sa lunette d'origine
+    if (!sniper) switch (x.optique) {
+        case 1: if (a.zoom > 30) { a.zoom -= 4; a.ads_prec *= .85f; } break;
+        case 2: if (a.zoom > 30) { a.zoom -= 9; a.ads_prec *= .7f; } break;
+        case 3: a.zoom = std::min(a.zoom, 28.0f); a.ads_prec *= .5f; break;
+        case 4: a.zoom = std::min(a.zoom, 42.0f); a.ads_prec *= .6f; break;
+        case 5: a.zoom = std::min(a.zoom, 16.0f); a.ads_prec *= .4f; break;
+    }
+    switch (x.canon) {
+        case 1: a.bruit *= .15f; a.degats *= .92f; a.portee *= .9f; a.trace.a = .45f; break;
+        case 2: a.recul *= .55f; a.dispersion *= .92f; break;
+        case 3: a.recul *= .65f; a.dispersion *= 1.05f; break;
+        case 4: a.portee *= 1.2f; a.degats *= 1.04f; a.dispersion *= .92f; break;
+    }
+    switch (x.poignee) {
+        case 1: a.recul *= .7f; break;
+        case 2: a.dispersion *= .85f; a.t_recharge *= 1.08f; break;
+        case 3: a.recul *= .78f; a.dispersion *= .92f; a.t_recharge *= 1.12f; break;
+    }
+    switch (x.crosse) { case 1: a.dispersion *= .93f; a.ads_prec *= .85f; break; case 2: a.recul *= .78f; a.dispersion *= .95f; break; }
+    switch (x.chargeur) {
+        case 1: a.chargeur = (int)std::lround(a.chargeur * 1.5f); a.t_recharge *= 1.2f; break;
+        case 2: a.chargeur = std::max(1, (int)std::lround(a.chargeur * .85f)); a.t_recharge *= .6f; break;
+        case 3: a.chargeur = (int)std::lround(a.chargeur * 2.2f); a.t_recharge *= 1.5f; break;
+    }
+    switch (x.munitions) {
+        case 1: a.degats *= 1.12f; a.recul *= 1.1f; a.trace = {1, .55f, .15f, a.trace.a}; break;
+        case 2: a.cadence *= .87f; a.dispersion *= 1.08f; a.trace = {1, 1, .3f, a.trace.a}; break;
+    }
+    a.munitions = a.chargeur;
+    if (x.laser) a.dispersion *= .85f;
+}
+ArmeP arme_classe_pour(const Pilote* p, const Classe* c) { auto a = arme_classe(c); if (Loadout* L = loadout_de(p, c)) appliquer_accessoires(*a, L->acc); return a; }
+
+const char* const CHASSIS_NOMS[NB_CHASSIS] = {"LEGER", "STANDARD", "LOURD"};
+const char* const ARME_TITAN_NOMS[NB_ARMES_TITAN] = {"AR-15", "KRISS VECTOR", "DRS-50", "POMPE", "LANCE-ROQUETTES", "ARME DU PILOTE"};
+const char* const MODULE_NOMS[NB_MODULES] = {"AUCUN", "BLINDAGE", "PROPULSEURS", "LAME RENFORCEE", "REPARATION"};
+const char* const MODULE_DESC[NB_MODULES] = {"", "+25 % de points de vie", "+20 % de vitesse", "Epee +40 % de degats", "Regenere 4 PV par seconde"};
+float chassis_hp(int c) { static const float H[NB_CHASSIS] = {300, 400, 600}; return H[std::clamp(c, 0, NB_CHASSIS - 1)]; }
+float chassis_vit(int c) { static const float V[NB_CHASSIS] = {1.25f, 1.0f, .8f}; return V[std::clamp(c, 0, NB_CHASSIS - 1)]; }
+std::vector<TitanClasse> TITAN_CLASSES = {{"STANDARD", 1, 5, 0, 210}, {"ECLAIREUR", 0, 1, 2, 120}, {"COLOSSE", 2, 3, 1, 15}, {"ARTILLEUR", 1, 4, 3, 45}};
+void titan_classes_defauts() { TITAN_CLASSES = {{"STANDARD", 1, 5, 0, 210}, {"ECLAIREUR", 0, 1, 2, 120}, {"COLOSSE", 2, 3, 1, 15}, {"ARTILLEUR", 1, 4, 3, 45}}; }
+LootType loot_effectif(LootType t, bool desarme) { if (!desarme) return t; return (t == L_ARMURE || t == L_ARME) ? L_ARMURE : L_SOIN; }
 bool Arme::tirer(Cible* owner, V3 origin, V3 d, const V3* debut, bool zoomed) {
     if (!pret()) return false;
     if (melee) { cool = cadence; int t; G::melee_coup(owner, origin, d, this, t); return true; }
@@ -48,7 +135,8 @@ static Piece& piece_cache(const std::string& k, const std::vector<Cube>& c) { au
 static std::string cle(Col c) { char b[48]; snprintf(b, sizeof b, "%.2f,%.2f,%.2f", c.r, c.g, c.b); return b; }
 void humano_construire(Humano& m, Col veste, Col pantalon, Col peau, bool pilote, Col botte) {
     m.pilote = pilote;
-    m.jambe = piece_cache("j" + cle(pantalon) + cle(botte), {{{.26f, .88f, .3f}, {0, -.44f, 0}, pantalon}, {{.28f, .14f, .42f}, {0, -.84f, .06f}, botte}});
+    m.jambe = piece_cache("j" + cle(pantalon), {{{.27f, .44f, .31f}, {0, -.22f, 0}, pantalon}});                                   // cuisse
+    m.mollet = piece_cache("m" + cle(pantalon) + cle(botte), {{{.25f, .44f, .29f}, {0, -.22f, 0}, pantalon}, {{.28f, .14f, .42f}, {0, -.40f, .06f}, botte}});   // mollet + botte
     Col ceinture = hsv(30, .3f, .2f);
     std::vector<Cube> pt = {{{.74f, .72f, .4f}, {0, 1.26f, 0}, veste}, {{.7f, .12f, .38f}, {0, .93f, 0}, ceinture}};
     if (pilote) { pt.push_back({{.4f, .2f, .4f}, {0, 1.99f, -.01f}, veste}); pt.push_back({{.3f, .09f, .05f}, {0, 1.85f, .18f}, {.3f, .9f, 1, 1}}); pt.push_back({{.5f, .55f, .22f}, {0, 1.3f, -.3f}, gris(.13f)}); }
@@ -61,19 +149,28 @@ void humano_construire(Humano& m, Col veste, Col pantalon, Col peau, bool pilote
     else { m.a_bras[0] = m.a_bras[1] = -80; m.yeux = piece_cache("yeux", {{{.07f, .05f, .04f}, {-.08f, 1.88f, .18f}, BLANCF}, {{.07f, .05f, .04f}, {.08f, 1.88f, .18f}, BLANCF}}); m.tete_rz = 8; }
 }
 static void tint(Piece& p, Col c) { p.model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = toC(c); }
+static Matrix humano_haut(const Humano& m, V3 pos, float yaw, float scale) {      // repère du haut du corps : penché vers l'avant autour des hanches
+    Matrix root = matTRS({pos.x, pos.y + m.rebond * scale, pos.z}, yaw, scale);
+    return MatrixMultiply(MatrixMultiply(MatrixTranslate(0, -.88f, 0), MatrixMultiply(MatrixRotateX(rad(m.penche)), MatrixTranslate(0, .88f, 0))), root);
+}
 void humano_dessiner(Humano& m, V3 pos, float yaw, float scale, float flash) {
-    Matrix root = matTRS(pos, yaw, scale);
-    auto child = [&](V3 off, float rx, float rz) { return MatrixMultiply(MatrixMultiply(MatrixRotateZ(rad(rz)), MatrixMultiply(MatrixRotateX(rad(rx)), MatrixTranslate(off.x, off.y, off.z))), root); };
-    for (int s = 0; s < 2; s++) { float sx = s == 0 ? -1 : 1; dessiner(m.jambe, child({sx * .18f, .88f, 0}, m.a_jambe[s], 0), 0, flash); dessiner(m.bras, child({sx * .47f, 1.55f, 0}, m.a_bras[s], 0), 0, flash); }
-    dessiner(m.torse, root, 0, flash);
-    tint(m.tete, m.couleur_tete); dessiner(m.tete, child({0, 1.84f, 0}, 0, m.tete_rz), 0, flash); tint(m.tete, BLANCF);
+    Matrix root = matTRS({pos.x, pos.y + m.rebond * scale, pos.z}, yaw, scale), haut = humano_haut(m, pos, yaw, scale);
+    auto child = [](const Matrix& base, V3 off, float rx, float rz) { return MatrixMultiply(MatrixMultiply(MatrixRotateZ(rad(rz)), MatrixMultiply(MatrixRotateX(rad(rx)), MatrixTranslate(off.x, off.y, off.z))), base); };
+    for (int s = 0; s < 2; s++) {
+        float sx = s == 0 ? -1 : 1; Matrix hanche = child(root, {sx * .18f, .88f, 0}, m.a_jambe[s], 0);
+        dessiner(m.jambe, hanche, 0, flash);
+        dessiner(m.mollet, MatrixMultiply(MatrixMultiply(MatrixRotateX(rad(m.a_genou[s])), MatrixTranslate(0, -.44f, 0)), hanche), 0, flash);   // le genou plie vers l'arrière
+        dessiner(m.bras, child(haut, {sx * .47f, 1.55f, 0}, m.a_bras[s], 0), 0, flash);
+    }
+    dessiner(m.torse, haut, 0, flash);
+    tint(m.tete, m.couleur_tete); dessiner(m.tete, child(haut, {0, 1.84f, 0}, 0, m.tete_rz), 0, flash); tint(m.tete, BLANCF);
     if (m.pilote) { /* fusil porté : dessiné par l'appelant (couleur/échelle selon l'arme) */ }
-    else { tint(m.yeux, m.couleur_yeux); dessiner(m.yeux, child({0, 0, 0}, 0, m.tete_rz), 0, 0); tint(m.yeux, BLANCF); }
+    else { tint(m.yeux, m.couleur_yeux); dessiner(m.yeux, child(haut, {0, 0, 0}, 0, m.tete_rz), 0, 0); tint(m.yeux, BLANCF); }
 }
 
 // ====================================================================== registres / combat
 namespace G {
-std::vector<Pilote*> pilotes; std::vector<Zombie*> zombies; std::vector<Titan*> titans; std::vector<Grenade*> grenades; Player* joueur = nullptr; Partie* partie = nullptr;
+std::vector<Pilote*> pilotes; std::vector<Zombie*> zombies; std::vector<Titan*> titans; std::vector<Grenade*> grenades; std::vector<Bouclier*> boucliers; float menace = 1; Player* joueur = nullptr; Partie* partie = nullptr;
 static std::vector<Cible*> cimetiere;
 Cible* proprietaire(Cible* s) { if (s && s->kind == 2) return static_cast<Titan*>(s)->owner; return s; }
 Pilote* pilote_de(Cible* c) { Cible* p = proprietaire(c); return (p && p->kind == 0) ? static_cast<Pilote*>(p) : nullptr; }
@@ -94,7 +191,7 @@ void explode(V3 pos, float rayon, float degats, Cible* src, Cible* ignore) {
         if (c == src || c == ignore) continue;
         if (c != prop && allies(src, c)) continue;
         V3 centre = {c->pos.x, c->pos.y + c->h * .5f, c->pos.z}; float dd = std::max(0.0f, dist(centre, pos) - c->r);
-        if (dd < rayon) { float n = degats * std::max(.25f, 1 - dd / rayon); if (c == prop) n *= .5f; c->damage(n, src); }
+        if (dd < rayon) { float n = degats * std::max(.25f, 1 - dd / rayon); if (c == prop) n *= .5f; bool vivait = c->vivant; c->damage(n, src); if (prop == joueur && prop && c != prop) hud_touche(false, vivait && !c->vivant, n); }
     }
     FX::explosion(pos, rayon * 1.6f);
     bruit(pos, 55 + rayon * 4);
@@ -108,11 +205,20 @@ void hitscan(Cible* owner, V3 origin, V3 d, float portee, float degats, bool exp
         float t = E::ray_cyl(origin, d, c->pos.x, c->pos.z, c->pos.y, c->r, c->h);
         if (t >= 0 && t < tm) { tm = t; cible = c; }
     }
+    Bouclier* bs = nullptr;                               // dôme d'énergie : arrête les tirs venant de l'extérieur
+    for (auto b : boucliers) {
+        if (b->vie <= 0 || b->hp <= 0 || allies(owner, b->owner)) continue;
+        V3 oc = origin - b->pos; float bb = dot(oc, d), cc = dot(oc, oc) - b->rayon * b->rayon;
+        if (cc <= 0) continue; float disc = bb * bb - cc; if (disc < 0) continue;
+        float t = -bb - std::sqrt(disc); if (t >= 0 && t < tm) { tm = t; cible = nullptr; bs = b; }
+    }
     V3 fin = origin + d * tm; bool tete = false;
+    if (bs) { bs->hp -= std::max(degats, 1.0f); FX::etincelles(fin, {.3f, .8f, 1, 1}, 4); }
     if (cible) {
         tete = !gros(cible) && fin.y > cible->pos.y + cible->h * .8f;
+        bool vivait = cible->vivant;
         if (degats > 0) cible->damage(degats * (tete ? 1.5f : 1.0f), owner, tete);
-        if (prop == joueur) hud_touche(tete);
+        if (prop == joueur && !allies(joueur, cible)) hud_touche(tete, vivait && !cible->vivant, degats * (tete ? 1.5f : 1.0f));
     }
     if (explosif && (cible || tm < portee - 1e-3f)) explode(fin - d * .15f, er, ed, owner);
     FX::trace(debut ? *debut : origin, fin, col, ep);
@@ -157,7 +263,13 @@ V3 spawn_loin() {
     for (auto& s : E::spawns) { float d = 999; for (auto p : pilotes) if (p->vivant) d = std::min(d, hyp(s.x - p->pos.x, s.z - p->pos.z)); if (d > bd) { best = s; bd = d; } }
     return best;
 }
+void retirer_zombie(Zombie* z) {                      // retrait silencieux (pas de point, pas de renfort)
+    z->vivant = false; zombies.erase(std::remove(zombies.begin(), zombies.end(), z), zombies.end());
+    if (z->groupe) z->groupe->m.erase(std::remove(z->groupe->m.begin(), z->groupe->m.end(), z), z->groupe->m.end());
+    cimetiere.push_back(z);
+}
 void reset_entites() {
+    for (auto b : boucliers) delete b; boucliers.clear();
     for (auto z : zombies) { z->vivant = false; cimetiere.push_back(z); } zombies.clear();
     for (auto t : titans) cimetiere.push_back(t); titans.clear();
     for (auto g : grenades) delete g; grenades.clear(); E::fumees.clear();
@@ -165,13 +277,15 @@ void reset_entites() {
 // ---- corps à corps
 bool melee_est_epee(Cible* p) { return p->kind == 2 || (p->kind == 0 && static_cast<Pilote*>(p)->mode == 1); }
 static float degats_melee(Cible* c, bool epee, float mult) {
-    if (c->kind == 1) { Zombie* z = static_cast<Zombie*>(c); if (z->geant) return epee ? std::ceil(z->hp_max / 4) * mult : 34 * mult; return z->hp + 1; }
-    if (gros(c)) { float n = epee ? std::ceil(400 / 5.0f) : 12; float f = c->kind == 2 ? .7f : .8f; return n * mult / f; }
+    if (c->kind == 1) { Zombie* z = static_cast<Zombie*>(c); if (z->geant) return epee ? std::ceil(z->hp_max / 4) * mult : 34 * mult; return epee ? z->hp + 1 : 45 * mult; }       // couteau : plusieurs coups pour un zombie, l'épée de Titan tue toujours d'un coup
+
+    if (gros(c)) { float mx = c->kind == 2 ? static_cast<Titan*>(c)->hp_max : 400.0f; float n = epee ? std::ceil(mx / 5.0f) : 12; float f = c->kind == 2 ? .7f : .8f; return n * mult / f; }
     float hm = static_cast<Pilote*>(c)->hp_max; return std::ceil(hm / (epee ? 2 : 3)) * mult;
 }
 void melee_coup(Cible* p, V3 origin, V3 dir, Arme* a, int& touche) {
     bool epee = melee_est_epee(p) || (a && a->nom == "Épée");
     Pilote* pr = pilote_de(p); float mult = pr ? (pr->mult_melee ? pr->mult_melee : 1) : 1;
+    if (epee) { Titan* tm = p->kind == 2 ? static_cast<Titan*>(p) : (pr && pr->mode == 1 ? pr->titan : nullptr); if (tm) mult *= tm->mult_epee; }   // module « lame renforcée »
     float portee = epee ? 7.0f : 3.0f, cosm = epee ? .25f : .45f, bas = epee ? 8.5f : 2.4f, haut = epee ? 2.0f : 1.4f; int maxi = epee ? 5 : 1;
     V3 fwd = {dir.x, 0, dir.z}; float fl = len(fwd); fwd = fl > 1e-6f ? fwd * (1 / fl) : V3{0, 0, 1};
     Cible* prop = proprietaire(p); Titan* tt = (prop && prop->kind == 0) ? static_cast<Pilote*>(prop)->titan : nullptr;
@@ -193,10 +307,9 @@ void melee_coup(Cible* p, V3 origin, V3 dir, Arme* a, int& touche) {
         if (c->kind == 1) FX::sang({c->pos.x, c->pos.y + c->h * .6f, c->pos.z}, 6);
         else if (gros(c)) FX::etincelles({c->pos.x, c->pos.y + c->h * .5f, c->pos.z}, {1, .6f, .2f, 1}, 8);
         else FX::sang({c->pos.x, c->pos.y + c->h * .6f, c->pos.z}, 5);
-        c->damage(n, p, false); touche++;
+        bool vivait = c->vivant; c->damage(n, p, false); touche++; if (prop == joueur) hud_touche(false, vivait && !c->vivant, n);
     }
     if (epee) { V3 o = origin + norm({dir.x, 0, dir.z}) * 4 + V3{0, -3.2f, 0}; FX::etincelles(o, {1, .5f, .15f, 1}, 7, 3.5f, .3f, .12f); if (prop == joueur) FX::secousse(touche ? .5f : .25f); }
-    if (touche && prop == joueur) hud_touche(false);
 }
 // ---- grenades
 void update_grenades(float dt) {
@@ -213,6 +326,28 @@ void update_grenades(float dt) {
         } else i++;
     }
     for (size_t i = 0; i < E::fumees.size();) { E::fumees[i].vie -= dt; if (E::fumees[i].vie <= 0) E::fumees.erase(E::fumees.begin() + i); else i++; }
+}
+void poser_bouclier(Pilote* p) { Bouclier* b = new Bouclier{p, {p->pos.x, p->pos.y, p->pos.z}}; boucliers.push_back(b); FX::flash(b->pos + V3{0, 1, 0}, 1.2f); }
+Bouclier* bouclier_couvrant(V3 pos, Cible* pour) {
+    for (auto b : boucliers) if (b->vie > 0 && b->hp > 0 && allies(b->owner, pour) && hyp(pos.x - b->pos.x, pos.z - b->pos.z) < b->rayon) return b;
+    return nullptr;
+}
+void update_boucliers(float dt) {
+    for (size_t i = 0; i < boucliers.size();) {
+        Bouclier* b = boucliers[i]; b->t += dt; b->vie -= dt;
+        if (b->vie > 0 && b->hp > 0) {
+            for (auto z : zombies) {                       // les zombies ne peuvent pas entrer dans le dôme
+                if (!z->vivant) continue; float dx = z->pos.x - b->pos.x, dz = z->pos.z - b->pos.z, d = hyp(dx, dz);
+                if (d < b->rayon + z->r && d > 1e-3f) { float k = (b->rayon + z->r + .1f) / d, nx = b->pos.x + dx * k, nz = b->pos.z + dz * k; if (!E::touche(nx, z->pos.y + .5f, nz, z->r, z->h - .5f)) { z->pos.x = nx; z->pos.z = nz; } }
+            }
+            i++;
+        } else { delete b; boucliers.erase(boucliers.begin() + i); }
+    }
+}
+void dessiner_boucliers() {
+    if (boucliers.empty()) return; rlDisableDepthMask(); rlDisableBackfaceCulling();
+    for (auto b : boucliers) { float a = clampf(b->hp / 300.0f, .15f, 1) * .22f, f = b->vie < 3 ? .5f + .5f * std::sin(b->t * 20) : 1.0f; DrawSphereEx(b->pos, b->rayon, 16, 24, toC({.2f, .7f, 1, a * f})); }
+    rlEnableDepthMask(); rlEnableBackfaceCulling();
 }
 void dessiner_grenades() {
     for (auto g : grenades) DrawSphereEx(g->pos, .14f, 6, 6, g->frag ? DARKGRAY : LIGHTGRAY);
@@ -371,20 +506,21 @@ bool joignable(float x, float z, float y) { if (y <= 2.5f) return sol_joignable(
 
 // ====================================================================== craft
 static void cmsg(Pilote* p, const std::string& t) { if (p == G::joueur) G::msg(t); }
-bool craft_soin(Pilote* p) { auto& d = p->craft; d.vert++; if (d.kits_soin >= 3) { cmsg(p, "Kits de soin au maximum."); return false; } d.kits_soin++; cmsg(p, "Kit de soin (" + std::to_string(d.kits_soin) + "/3) - touche H"); return true; }
-bool craft_armure(Pilote* p) { auto& d = p->craft; d.bleu++; if (d.kits_armure >= 3) { cmsg(p, "Kits d'armure au maximum."); return false; } d.kits_armure++; cmsg(p, "Kit d'armure (" + std::to_string(d.kits_armure) + "/3) - touche B"); return true; }
+bool craft_soin(Pilote* p) { auto& d = p->craft; int mx = p->desarme ? 5 : 3; if (d.kits_soin >= mx) { cmsg(p, "Kits de soin au maximum."); return false; } d.vert++; d.kits_soin++; cmsg(p, "Kit de soin (" + std::to_string(d.kits_soin) + "/" + std::to_string(mx) + ") - touche " + T::nom(T::SOIN)); return true; }
+bool craft_armure(Pilote* p) { auto& d = p->craft; int mx = p->desarme ? 5 : 3; if (d.kits_armure >= mx) { cmsg(p, "Kits d'armure au maximum."); return false; } d.bleu++; d.kits_armure++; cmsg(p, "Kit d'armure (" + std::to_string(d.kits_armure) + "/" + std::to_string(mx) + ") - touche " + T::nom(T::ARMURE)); return true; }
 static bool soin_utiliser(Pilote* p) { auto& d = p->craft; if (d.kits_soin <= 0 || !p->vivant || p->hp >= p->hp_max - 1) return false; d.kits_soin--; p->hp = std::min(p->hp_max, p->hp + 45); cmsg(p, "Soin +45"); return true; }
 static bool armure_utiliser(Pilote* p) { auto& d = p->craft; if (d.kits_armure <= 0 || !p->vivant || p->armure >= 50) return false; d.kits_armure--; p->armure = 50; cmsg(p, "Armure +50"); return true; }
 bool craft_soin_utiliser(Pilote* p) { return soin_utiliser(p); }
 bool craft_armure_utiliser(Pilote* p) { return armure_utiliser(p); }
 void craft_auto(Pilote* p) { if (p == G::joueur || !p->vivant) return; if (p->hp < p->hp_max * .5f) soin_utiliser(p); else if (p->armure <= 0) armure_utiliser(p); }
-void donner_arme_classe(Pilote* p) {
-    auto a = arme_classe(p->classe); ArmeP c = p->armes[0];
-    p->armes.clear(); p->armes.push_back(c); p->armes.push_back(a);
+void donner_arme_classe(Pilote* p) {                  // l'arme de classe prend l'emplacement 2 ; couteau (1) et pistolet (3) sont conservés
+    auto a = arme_classe_pour(p, p->classe);
+    if (p->armes.size() < 3) p->armes.resize(3, p->armes[0]);
+    p->armes[1] = a;
     if (p->idx == 1) p->sur_changement_arme(); else p->choisir_arme(1);
 }
 bool craft_on_loot(Pilote* p, LootType t, bool& gere) {
-    gere = true; auto& d = p->craft;
+    gere = true; auto& d = p->craft; if (p->desarme) t = loot_effectif(t, true);
     if (t == L_ARME) {
         d.rouge++; int n = d.rouge;
         if (n >= 3 && d.niveau_melee == 0) { d.niveau_melee = 1; p->mult_melee = 1.25f; for (auto& a : p->armes) if (a->melee) { a->degats *= 1.25f; break; } cmsg(p, "Amélioration mêlée : +25 % de dégâts !"); }
@@ -408,11 +544,17 @@ bool craft_on_loot(Pilote* p, LootType t, bool& gere) {
 
 // ====================================================================== Pilote
 void Pilote::appliquer_classe(const Classe* c) {
-    classe = c; craft = CraftData(); mult_melee = 1;
+    classe = c; craft = CraftData(); mult_melee = 1; cap_cd = cap_t = 0;
     hp_max = hp = c->hp; armure = 0; tactique = c->tactique; nb_tactique = c->nb; vitesse_mult = c->vitesse;
-    auto k = Armes::couteau();
-    if (arme_depart) { auto a = arme_classe(c); a->reserve = -1; armes = {k, a}; idx = 1; craft.arme_classe = true; }   // match à mort / mêlée : réserve de munitions infinie (on recharge toujours)
-    else { armes = {k, k}; idx = 0; }
+    Loadout* L = loadout_de(this, c);
+    if (L) {                                                       // le joueur : sa configuration (capacité, grenade, Titan)
+        capacite = std::clamp(L->capacite, 0, (int)CAP_NB - 1); tclasse = TITAN_CLASSES.empty() ? 0 : std::clamp(L->titan, 0, (int)TITAN_CLASSES.size() - 1);
+        if (L->tactique >= 0 && c->nb > 0) tactique = L->tactique == 1 ? "fumigene" : "frag";
+    } else { capacite = rndint(CAP_BOUCLIER, CAP_BOOST); tclasse = TITAN_CLASSES.empty() ? 0 : rndint(0, (int)TITAN_CLASSES.size() - 1); }
+    auto k = Armes::couteau(), pi = Armes::pistolet(); if (L) appliquer_accessoires(*pi, L->pist);   // le pistolet est personnalisable lui aussi
+    if (desarme) { auto m = Armes::poings(); armes = {m, m, m}; idx = 0; nb_tactique = 0; }                          // mode survie : aucune arme
+    else if (arme_depart) { auto a = arme_classe_pour(this, c); a->reserve = -1; pi->reserve = -1; armes = {k, a, pi}; idx = 1; craft.arme_classe = true; }   // match à mort / mêlée : munitions infinies
+    else { armes = {k, k, pi}; idx = 2; }                                                                              // couteau (1), arme de classe à débloquer (2), pistolet (3)
     sur_changement_arme();
 }
 void Pilote::nouvelle_partie(const Classe* c, V3 p) { score = score_final = kills = 0; elimine = false; t_elim = -1; titan = nullptr; titan_cd = 0; appliquer_classe(c); reapparaitre(p); }
@@ -422,28 +564,44 @@ void Pilote::reapparaitre(V3 p) {
 void Pilote::damage(float n, Cible* src, bool) {
     if (!vivant || elimine || invuln > 0 || !G::partie->actif()) return;
     if (src && src != this && G::allies(src, this)) return;
+    if (src && src->kind == 1) if (Bouclier* b = G::bouclier_couvrant(pos, this)) { b->hp -= n; FX::etincelles({pos.x, pos.y + 1.2f, pos.z}, {.3f, .8f, 1, 1}, 3); return; }   // coup de zombie absorbé par le dôme
     since_hit = 0;
     if (armure > 0) { float a = std::min(armure, n * .6f); armure -= a; n -= a; }
     hp -= n; sur_degats(src);
     if (hp <= 0) G::partie->mort_pilote(this, src);
 }
 void Pilote::tick(float dt) {
-    invuln = std::max(0.0f, invuln - dt); since_hit += dt; cool_tact -= dt; if (titan_cd > 0) titan_cd -= dt;
-    if (mode == 0 && since_hit > 4 && hp < hp_max) hp = std::min(hp_max, hp + 6 * dt);
+    invuln = std::max(0.0f, invuln - dt); since_hit += dt; cool_tact -= dt; if (titan_cd > 0) titan_cd -= dt; if (cap_cd > 0) cap_cd -= dt; if (cap_t > 0) cap_t -= dt;
+    if (mode == 0 && !desarme && since_hit > 4 && hp < hp_max) hp = std::min(hp_max, hp + 6 * dt);   // pas de régénération naturelle en mode survie
     for (auto& a : armes) a->update(dt);
 }
 bool Pilote::lancer_tactique(V3 origin, V3 vitesse) {
     if (nb_tactique <= 0 || cool_tact > 0) return false;
     nb_tactique--; cool_tact = 1; G::grenades.push_back(new Grenade{this, origin, vitesse, tactique == "frag"}); return true;
 }
+bool Pilote::activer_capacite() {
+    bool j = this == G::joueur;
+    if (!vivant || mode == 1 || capacite == CAP_GRAPPIN) return false;
+    if (cap_cd > 0) { if (j) G::msg(std::string(CAP_NOMS[capacite]) + " : recharge " + std::to_string((int)std::ceil(cap_cd)) + " s"); return false; }
+    if (capacite == CAP_RADAR) { cap_t = 10; cap_cd = 24; if (j) G::msg("SONDE RADAR active (10 s)"); }
+    else if (capacite == CAP_BOUCLIER) { G::poser_bouclier(this); cap_cd = 28; if (j) G::msg("BOUCLIER PORTATIF deploye (14 s)"); }
+    else if (capacite == CAP_BOOST) { cap_t = 6; cap_cd = 20; if (j) G::msg("BOOST DE VITESSE !"); }
+    return true;
+}
+void Pilote::cycler_arme(int dir) {                    // molette : arme suivante / précédente (les doublons sont ignorés)
+    int n = (int)armes.size(); for (int k = 1; k < n; k++) { int i = ((idx + dir * k) % n + n) % n; if (armes[i] != armes[idx]) { choisir_arme(i); return; } }
+}
 bool Pilote::titan_actif() const { return titan && titan->vivant; }
 ArmeP Pilote::arme_pour_titan() {
+    int tc = TITAN_CLASSES.empty() ? -1 : std::clamp(tclasse, 0, (int)TITAN_CLASSES.size() - 1), a = tc >= 0 ? TITAN_CLASSES[tc].arme : 5;
+    switch (a) { case 0: return Armes::fusil(); case 1: return Armes::smg(); case 2: return Armes::sniper(); case 3: return Armes::shotgun(); case 4: return Armes::roquettes(); default: break; }
     if (armes.size() > 1 && !armes[1]->melee) return armes[1];
     return arme_classe(classe);
 }
 bool Pilote::appeler_titan() {
     bool j = this == G::joueur;
     if (mode == 1 || titan_actif()) return false;
+    if (!G::partie->titan_autorise()) { if (j) G::msg("Pas de Titan dans ce mode"); return false; }
     if (titan_cd > 0) { if (j) G::msg("Titan pret dans " + std::to_string((int)std::ceil(titan_cd)) + "s"); return false; }
     if (score < COUT_TITAN) { if (j) G::msg("Il faut " + std::to_string(COUT_TITAN) + " points pour appeler un Titan"); return false; }
     V3 base = norm({avant().x, 0, avant().z});
@@ -507,6 +665,7 @@ void Player::ejecter(bool force, Cible* tueur) {
     }
     sur_changement_arme();
 }
+void Player::pousser(V3 imp) { if (mode == 1 || grimpe) return; vel = vel + V3{imp.x, 0, imp.z}; if (grounded) { vy = std::max(vy, 7.0f); grounded = false; } slide_t = 0; }
 void Player::regarder() {
     auto a = arme_active(); float ratio = (zoom && a && a->zoom > 0) ? clampf(a->zoom / REG.fov, .25f, 1) : 1;
     float sens = REG.sensibilite * ratio * (1.78f / (float)GetScreenWidth()); Vector2 d = GetMouseDelta();
@@ -545,6 +704,7 @@ bool Pilote::donner_ordre(const std::string& ordre) {
     if (j) G::msg("Titan : " + N[ordre]); return true;
 }
 void Player::frapper() {
+    if (desarme) return;
     ArmeP a;
     if (G::melee_est_epee(this)) { if (!melee_arme || melee_arme->nom != "Épée") melee_arme = Armes::epee(); a = melee_arme; }
     else { for (auto& x : armes) if (x->melee) { a = x; break; } if (!a) a = Armes::couteau(); }
@@ -552,7 +712,7 @@ void Player::frapper() {
     a->cool = a->cadence; melee_arme = a; melee_t = .3f; int t; G::melee_coup(this, oeil(), fwd3(), a.get(), t);
 }
 void Player::tirer() {
-    auto a = arme_active(); if (!a) return;
+    auto a = arme_active(); if (!a || desarme) return;
     if (a->melee) { frapper(); return; }
     V3 o = oeil(), d = fwd3(), R = right3(), F = d, U = cross3(R, F);
     V3 debut = o + R * .3f - U * .2f + F * .5f;
@@ -572,17 +732,19 @@ void Player::entrees() {
         else if (wallrunning) { vy = 9; if (has_wall) { vel = vel + wall_n * 9; vel = vel + V3{avant().x, 0, avant().z} * 3; has_wall = false; wallrunning = false; } }
         else if (!titanm) { if (!tente_grimper() && jumps > 0) { vy = 8; jumps--; } }
     }
-    if (T::presse(T::RECHARGE) && !titanm) arme()->recharger();
-    if (T::presse(T::ARME1) && !titanm) choisir_arme(0);
-    if (T::presse(T::ARME2) && !titanm) choisir_arme(1);
-    if (GetMouseWheelMove() != 0 && !titanm) choisir_arme(1 - idx);
+    bool armee = !desarme && !titanm;
+    if (T::presse(T::RECHARGE) && armee) arme()->recharger();
+    if (T::presse(T::ARME1) && armee) choisir_arme(0);
+    if (T::presse(T::ARME2) && armee) choisir_arme(1);
+    if (T::presse(T::ARME3) && armee) choisir_arme(2);
+    { float w = GetMouseWheelMove(); if (w != 0 && armee) cycler_arme(w > 0 ? 1 : -1); }
     if (T::presse(T::TITAN) && !titanm) appeler_titan();
     if (T::presse(T::INTERAGIR)) {
         if (titanm) ejecter();
         else if (titan_actif() && titan->state == 1 && dist(pos, titan->pos) < 8) embarquer();
     }
-    if (T::presse(T::TACTIQUE) && !titanm) { V3 R = right3(), F = fwd3(), U = cross3(R, F); lancer_tactique(oeil() + F * .6f, F * 18 + V3{0, 3, 0}); }
-    if (T::presse(T::GRAPPIN) && !titanm) lancer_grappin();
+    if (T::presse(T::TACTIQUE) && !titanm && !desarme) { V3 R = right3(), F = fwd3(), U = cross3(R, F); lancer_tactique(oeil() + F * .6f, F * 18 + V3{0, 3, 0}); }
+    if (T::presse(T::CAPACITE) && !titanm) { if (capacite == CAP_GRAPPIN) lancer_grappin(); else activer_capacite(); }
     if (T::presse(T::GLISSE) && grounded && !titanm && slide_t <= 0) {
         V3 v = {vel.x, 0, vel.z};
         if (len(v) > 6) { slide_t = 2.2f; slide_dir = norm(v); slide_v = std::min(24.0f, std::max(len(v) * 1.12f, 13.0f)); }
@@ -622,7 +784,7 @@ void Player::appliquer_vitesse(float dt, V3 wish, float speed, bool sprint) {
 }
 void Player::mouvement(float dt, float f, V3 wish, bool titan_) {
     bool sprint = A_sprint();
-    float speed = titan_ ? (sprint ? 10.0f : 6.0f) : (sprint ? 12.0f : 8.0f) * vitesse_mult;
+    float tv = (titan_ && titan) ? titan->vit : 1.0f; float speed = titan_ ? (sprint ? 10.0f : 6.0f) * tv : (sprint ? 12.0f : 8.0f) * vit_mult();
     if (wallrunning) speed *= 1.25f; if (zoom) speed *= .7f;
     appliquer_vitesse(dt, wish, speed, sprint);
     if (grappin) {
@@ -656,6 +818,7 @@ void Player::update(float dt) {
     if (elimine) { vol_spectateur(dt); return; }
     if (!vivant || P->fini) return;
     tick(dt);
+    if (mode == 1 && titan && titan->vivant && titan->regen > 0 && titan_hp < titan->hp_max) titan_hp = std::min(titan->hp_max, titan_hp + titan->regen * dt);   // module « réparation »
     if (melee_t > 0) melee_t -= dt;
     grappin_cd -= dt; bool titanm = mode == 1; r = titanm ? 1.2f : .4f; h = titanm ? 5.6f : 1.8f;
     auto a = arme_active(); regarder();
@@ -669,10 +832,14 @@ void Player::update(float dt) {
     if (zoom) fov = lerpf(fov, a->zoom, std::min(1.0f, 10 * dt)); else fov = lerpf(fov, REG.fov + vit * REG.fov_vitesse, std::min(1.0f, 4 * dt));
     if (grounded && vit > 1) bob += dt * (6 + vit * .5f);
     float amp = zoom ? 0 : std::min(1.0f, vit / 8); V3 cible = a->vue; float k = std::min(1.0f, 16 * dt);
-    if (zoom) { extern V3 vm_ads(const std::string&, bool); cible = vm_ads(a->modele, a->titan); }
+    if (zoom) { extern V3 vm_ads(const Arme&, bool); cible = vm_ads(*a, a->titan); }
+    bool sprinte = mode == 0 && A_sprint() && grounded && !zoom && !grimpe && slide_t <= 0 && vit > 9.0f;   // animation de course : arme abaissée, balancement de la caméra
+    run_k = lerpf(run_k, sprinte ? 1.0f : 0.0f, std::min(1.0f, 7 * dt));
+    cible = cible + V3{.045f, -.07f, -.05f} * run_k; amp += run_k * 1.2f;
     gun.x = lerpf(gun.x, cible.x + std::sin(bob) * .012f * amp, k); gun.y = lerpf(gun.y, cible.y + std::fabs(std::cos(bob)) * .012f * amp, k); gun.z = lerpf(gun.z, cible.z, std::min(1.0f, 15 * dt));
     if (flash_t > 0) flash_t -= dt;
     FX::shake *= std::max(0.0f, 1 - 9 * dt); shake_x = rnd(-1, 1) * FX::shake * .12f; shake_y = rnd(-1, 1) * FX::shake * .12f;
+    shake_y += std::sin(bob * 2) * .05f * run_k; shake_x += std::sin(bob) * .035f * run_k; roll_run = std::sin(bob) * 1.2f * run_k;
     if (A_tir_tenu() && a->autom && a->pret()) tirer();
 }
 
@@ -680,7 +847,7 @@ void Player::update(float dt) {
 struct BotArme { V3 sc; Col col; };
 static BotArme bot_arme(const std::string& m) {
     if (m == "Kriss Vector") return {{.1f, .12f, .55f}, hsv(180, .8f, .3f)}; if (m == "DRS-50") return {{.09f, .1f, 1.1f}, hsv(200, .05f, .9f)};
-    if (m == "Pompe") return {{.1f, .12f, .85f}, hsv(25, .7f, .3f)}; if (m == "Pistolet") return {{.06f, .08f, .3f}, gris(.85f)};
+    if (m == "Lance-roquettes") return {{.14f, .14f, .9f}, gris(.25f)}; if (m == "Pompe") return {{.1f, .12f, .85f}, hsv(25, .7f, .3f)}; if (m == "Pistolet") return {{.06f, .08f, .3f}, gris(.85f)};
     if (m == "Couteau") return {{.05f, .05f, .42f}, hsv(210, .08f, .92f)}; if (m == "Épée") return {{.06f, .06f, 1.2f}, hsv(210, .08f, .92f)};
     return {{.1f, .12f, .75f}, hsv(85, .38f, .27f)};
 }
@@ -733,6 +900,10 @@ void PiloteIA::choisir_destination() {
 void PiloteIA::actions_combat() {
     Cible* c = cible; float d = hyp(c->pos.x - pos.x, c->pos.z - pos.z); bool est_pilote = c->kind == 0;
     if (est_pilote && d < 55 && score >= COUT_TITAN && !titan_actif() && titan_cd <= 0 && rnd01() < .35) appeler_titan();
+    if (cap_cd <= 0) {                                              // capacités tactiques de l'IA
+        if (capacite == CAP_BOUCLIER && hp < hp_max * .55f && d < 45) activer_capacite();
+        else if (capacite == CAP_BOOST && (hp < hp_max * .4f || d > 30)) activer_capacite();
+    }
     if (nb_tactique > 0 && 8 < d && d < 28 && rnd01() < .15) {
         V3 dn = norm({c->pos.x - pos.x, 0, c->pos.z - pos.z}); float v = std::min(26.0f, d * 1.6f); lancer_tactique(oeil(), dn * v + V3{0, 6, 0});
     }
@@ -754,14 +925,17 @@ void PiloteIA::bouger(float dt) {
     }
     marche = false;
     if (len(mv) > 0) {
-        bool moved = G::marcher(this, mv.x, mv.z, 6.5f * vitesse_mult, dt); bloque = moved ? 0 : bloque + dt; marche = moved;
+        bool moved = G::marcher(this, mv.x, mv.z, 6.5f * vit_mult(), dt); bloque = moved ? 0 : bloque + dt; marche = moved;
         if (bloque > 1.2f || G::watchdog(this, dt, !c && (a_dest || !route.empty()), hyp(dest.x - pos.x, dest.z - pos.z))) { a_dest = false; route.clear(); strafe = -strafe; detour_t = 0; bloque = 0; }
     } else G::marcher(this, 0, 0, 0, dt);
     if (face) yaw = deg(std::atan2(fdir.x, fdir.z));
 }
 void PiloteIA::tirer_sur_cible(float) {
     Arme* a = arme();
-    if (!a->melee && a->munitions <= 0 && a->reserve == 0 && armes.size() > 1) { idx = 1 - idx; return; }
+    {                                                              // choix de l'arme : principale > pistolet > mêlée, selon les munitions
+        int mieux = 0; for (int j : {1, 2}) { Arme* x = armes[j].get(); if (!x->melee && (x->munitions > 0 || x->reserve != 0)) { mieux = j; break; } }
+        if (armes[mieux] != armes[idx] && (a->melee || (a->munitions <= 0 && a->reserve == 0))) { choisir_arme(mieux); return; }
+    }
     if (a->munitions <= 0 && !a->melee) a->recharger();
     Cible* c = cible; if (!c || !vu || react > 0) return;
     V3 oe = oeil(), cp = {c->pos.x, c->pos.y + c->h * .6f, c->pos.z}; float d = dist(oe, cp);
@@ -777,18 +951,21 @@ void PiloteIA::update(float dt) {
     pense -= dt; if (pense <= 0) { pense = rnd(.3f, .5f); penser(); }
     if (cible && !cible->vivant) { cible = nullptr; vu = false; }
     bouger(dt);
-    if (marche) phase += dt * 10; float amp = marche ? 38.0f : 0.0f;
-    float k = std::min(1.0f, 12 * dt);
-    m.a_jambe[0] = lerpf(m.a_jambe[0], std::sin(phase) * amp, k); m.a_jambe[1] = lerpf(m.a_jambe[1], -std::sin(phase) * amp, k);
-    m.a_bras[0] = lerpf(m.a_bras[0], std::sin(phase) * amp * .6f - 30, k);
+    bool vite = capacite == CAP_BOOST && cap_t > 0;                // animation de course : foulée ample, genoux, buste penché, rebond
+    if (marche) phase += dt * (vite ? 17.0f : 12.0f); float amp = marche ? (vite ? 58.0f : 48.0f) : 0.0f;
+    float k = std::min(1.0f, 12 * dt), sn = std::sin(phase), cs = std::cos(phase);
+    m.a_jambe[0] = lerpf(m.a_jambe[0], sn * amp, k); m.a_jambe[1] = lerpf(m.a_jambe[1], -sn * amp, k);
+    m.a_genou[0] = lerpf(m.a_genou[0], marche ? std::max(0.0f, -cs) * 75 : 0.0f, k); m.a_genou[1] = lerpf(m.a_genou[1], marche ? std::max(0.0f, cs) * 75 : 0.0f, k);
+    m.a_bras[0] = lerpf(m.a_bras[0], -sn * amp * .8f - 35, k);
+    m.penche = lerpf(m.penche, marche ? (vite ? 20.0f : 13.0f) : 0.0f, k); m.rebond = marche ? std::fabs(cs) * (vite ? .09f : .07f) : 0.0f;
     tirer_sur_cible(dt);
 }
 void PiloteIA::afficher() {
     if (!vivant) return;
     humano_dessiner(m, pos, yaw, 1, flash > 0 ? 1.6f : 0);
     BotArme b = bot_arme(arme()->modele);
-    Matrix root = matTRS(pos, yaw, 1);
-    Matrix mm = MatrixMultiply(MatrixMultiply(MatrixScale(b.sc.x, b.sc.y, b.sc.z), MatrixTranslate(.3f, 1.05f, .45f)), root);
+    Matrix haut = humano_haut(m, pos, yaw, 1);
+    Matrix mm = MatrixMultiply(MatrixMultiply(MatrixScale(b.sc.x, b.sc.y, b.sc.z), MatrixTranslate(.3f, 1.05f, .45f)), haut);
     Piece& f = m.fusil; f.model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = toC(b.col); ::dessiner(f, mm, 0, 0); f.model.materials[0].maps[MATERIAL_MAP_DIFFUSE].color = WHITE;
 }
 
@@ -799,16 +976,22 @@ std::vector<int> tailles_groupes(int total, int tmin, int tmax) {
     while (reste > 0) { int i = (int)RG.randbelow(k); if (t[i] < tmax) { t[i]++; reste--; } }
     return t;
 }
-Zombie::Zombie(ZType ty, V3 p) : type(ty) {
-    kind = 1; DEGATS = 7; DETECTION = 32; DELAI = 1.0f; ANIM = 5; TAILLE = 1; HP = 40; MULTHP = 1; VIT = 2; MULTVIT = 1;
+void Zombie::configurer(ZType ty) {
+    float frac = hp_max > 0 ? hp / hp_max : 1.0f;
+    type = ty; ecoute = false; geant = false; DEGATS = 9; DETECTION = 40; DELAI = 1.0f; ANIM = 5; TAILLE = 1; HP = 40; MULTHP = 1; VIT = 4.8f; MULTVIT = 1;
     ctete = hsv(85, .3f, .5f); cyeux = {.9f, .8f, .2f, 1};
-    if (ty == ZJOUR) { MULTHP = 1.5f; MULTVIT = .8f; }
-    else if (ty == ZSPECIAL) { MULTHP = 2; MULTVIT = 1.5f; DEGATS = 12; DELAI = .9f; ANIM = 7; ecoute = true; ctete = hsv(30, .5f, .5f); cyeux = {1, .45f, .1f, 1}; }
-    else { HP = 70; VIT = 4.6f; DEGATS = 14; DETECTION = 75; DELAI = .7f; ANIM = 9; ctete = hsv(8, .5f, .42f); cyeux = {1, .1f, .05f, 1};
-        if (ty == ZRAPACE) { MULTHP = 1.7f; ecoute = true; ctete = hsv(285, .55f, .4f); cyeux = {.8f, .2f, 1, 1}; }
-        if (ty == ZGEANT) { MULTHP = 2.2f; MULTVIT = .8f; DEGATS = 38; DETECTION = 90; DELAI = 1.2f; ANIM = 6; TAILLE = 1.8f; geant = true; ctete = hsv(0, .65f, .3f); cyeux = {1, .55f, 0, 1}; } }
-    pos = {p.x, 0, p.z}; r = .45f * TAILLE; h = 1.9f * TAILLE; hp = hp_max = HP * MULTHP;
-    var = rnd(.85f, 1.15f); pense = rnd(0, .4f); anim = rnd(0, 6);
+    if (ty == ZJOUR) { MULTHP = 1.6f; MULTVIT = .85f; }
+    else if (ty == ZSPECIAL) { MULTHP = 2.4f; MULTVIT = 1.4f; DEGATS = 15; DELAI = .9f; DETECTION = 55; ANIM = 7; ecoute = true; ctete = hsv(30, .5f, .5f); cyeux = {1, .45f, .1f, 1}; }   // hurleur
+    else { HP = 70; VIT = 7.5f; MULTHP = 1.1f; DEGATS = 16; DETECTION = 85; DELAI = .8f; ANIM = 9; ctete = hsv(8, .5f, .42f); cyeux = {1, .1f, .05f, 1};
+        if (ty == ZRAPACE) { MULTHP = 1.7f; MULTVIT = 1.25f; DEGATS = 14; DELAI = .6f; DETECTION = 100; ecoute = true; ctete = hsv(285, .55f, .4f); cyeux = {.8f, .2f, 1, 1}; }   // bondit sur sa proie
+        if (ty == ZGEANT) { MULTHP = 8; MULTVIT = .8f; DEGATS = 45; DETECTION = 100; DELAI = 1.6f; ANIM = 6; TAILLE = 1.8f; geant = true; ctete = hsv(0, .65f, .3f); cyeux = {1, .55f, 0, 1}; } }   // coup au sol en zone
+    r = .45f * TAILLE; h = 1.9f * TAILLE; hp_max = HP * MULTHP * G::menace; hp = hp_max * frac; mm.couleur_tete = ctete; mm.couleur_yeux = cyeux;
+}
+void Zombie::muter(ZType ty) { configurer(ty); }
+Zombie::Zombie(ZType ty, V3 p) : type(ty) {
+    kind = 1; configurer(ty);
+    pos = {p.x, 0, p.z};
+    var = rnd(.85f, 1.15f); pense = rnd(0, .4f); anim = rnd(0, 6); flanc = (rnd01() < .5 ? -1.0f : 1.0f) * rnd(.4f, 1.0f); bond_cd = rnd(1, 4);
     float th = (float)RG.choice<int>({0, 25, 50, 90, 150, 200, 240, 300}); float vp = (float)RG.choice<int>({75, 90, 105});
     humano_construire(mm, hsv(th, .25f, .3f), hsv(220, .2f, .2f), hsv(vp, .3f, .45f), false);
     mm.couleur_tete = ctete; mm.couleur_yeux = cyeux; groupe = nullptr;
@@ -817,11 +1000,30 @@ void Zombie::alerter(V3 p, bool propage) {
     a_alerte = true; alerte_pos = p; alerte_t = 12;
     if (propage && groupe) for (Zombie* g : groupe->m) if (g != this && g->vivant) g->alerter(p, false);
 }
+float Zombie::vitesse() const { return VIT * MULTVIT * var * (1 + (G::menace - 1) * .4f); }
 Cible* Zombie::trouver_cible() {
-    Cible* best = nullptr; float bd = DETECTION + bonus_detection;
-    for (Pilote* p : G::pilotes) if (p->vivant && !p->elimine) { float d = hyp(p->pos.x - pos.x, p->pos.z - pos.z); if (d < bd) { best = p; bd = d; } }
+    Cible* best = nullptr; float bd = 1e9f;
+    for (Pilote* p : G::pilotes) if (p->vivant && !p->elimine) {
+        float d = hyp(p->pos.x - pos.x, p->pos.z - pos.z), portee = DETECTION + bonus_detection;
+        if (p == G::joueur) { float v = hyp(G::joueur->vel.x, G::joueur->vel.z); portee *= v > 9 ? 1.35f : (v < 2.5f ? .65f : 1.0f); }   // le sprint s'entend de loin, l'immobilité discrète
+        if (d < portee && d < bd) { best = p; bd = d; }
+    }
     if (!best && groupe) for (Zombie* g : groupe->m) if (g != this && g->vivant && g->cible && g->cible->vivant) return g->cible;
     return best;
+}
+void Zombie::cri(Cible* n) {                                       // le hurleur ameute tous les zombies alentour
+    cri_cd = 25;
+    for (Zombie* z : G::zombies) if (z != this && z->vivant && hyp(z->pos.x - pos.x, z->pos.z - pos.z) < 70) z->alerter(n->pos, false);
+    if (n == G::joueur) G::msg("UN HURLEUR T'A REPERE !");
+}
+void Zombie::slam() {                                              // coup au sol du géant : dégâts de zone et projection
+    FX::secousse(.8f); FX::explosion(pos + V3{0, .3f, 0}, 5, {.6f, .5f, .4f, 1}); float dm = 1 + (G::menace - 1) * .6f;
+    for (Pilote* p : std::vector<Pilote*>(G::pilotes)) {
+        if (!p->vivant || p->elimine) continue; float d = hyp(p->pos.x - pos.x, p->pos.z - pos.z); if (d > 5.0f || std::fabs(p->pos.y - pos.y) > 3) continue;
+        p->damage(DEGATS * dm * (d < 2.5f ? 1.0f : .6f), this);
+        if (p == G::joueur) G::joueur->pousser(norm({p->pos.x - pos.x, 0, p->pos.z - pos.z}) * 14);
+    }
+    for (Titan* t : std::vector<Titan*>(G::titans)) if (t->vivant && t->state == 1 && hyp(t->pos.x - pos.x, t->pos.z - pos.z) < 7) t->damage(DEGATS, this);
 }
 bool Zombie::avancer(float dx, float dz, float dt) { return G::marcher(this, dx, dz, vitesse(), dt); }
 void Zombie::enquete(float dt) {
@@ -836,19 +1038,50 @@ void Zombie::aller_vers(V3 but, float dt) {
     else if (di > .01f) { V3 dn = d * (1 / di); yaw = deg(std::atan2(dn.x, dn.z)); bool ok = avancer(dn.x, dn.z, dt); bloque = ok ? 0 : bloque + dt; }
 }
 void Zombie::tick(float dt, bool pr) {
-    if (pr) { anim += dt * ANIM; float s = std::sin(anim) * 35; mm.a_jambe[0] = s; mm.a_jambe[1] = -s; float lunge = atk > .5f ? 14.0f : 0.0f;
+    if (pr) { anim += dt * ANIM; float cs = std::cos(anim), s = std::sin(anim) * (25 + ANIM * 2.5f), gk = 15 + ANIM * 5; mm.a_jambe[0] = s; mm.a_jambe[1] = -s;
+        mm.a_genou[0] = std::max(0.0f, -cs) * gk; mm.a_genou[1] = std::max(0.0f, cs) * gk; mm.penche = 4 + ANIM * 1.6f; mm.rebond = std::fabs(cs) * (.015f + ANIM * .006f) * TAILLE; float lunge = atk > .5f ? 14.0f : 0.0f;
         mm.a_bras[0] = -80 + std::sin(anim * .7f) * 8 + lunge; mm.a_bras[1] = -80 + std::sin(anim * .7f + 2) * 8 + lunge; mm.tete_rz = 8 + std::sin(anim * .5f) * 6; }
-    proche = pr; if (flash > 0) flash -= dt; atk -= dt; pense -= dt;
-    if (pense <= 0) { pense = rnd(.25f, .45f); cible = trouver_cible(); }
+    proche = pr; if (flash > 0) flash -= dt; atk -= dt; pense -= dt; cri_cd -= dt; bond_cd -= dt; vu_t -= dt;
+    if (pr && groupe) for (Zombie* g : groupe->m) {                    // les zombies d'un groupe ne s'empilent pas
+        if (g == this || !g->vivant) continue; float dx = pos.x - g->pos.x, dz = pos.z - g->pos.z, d = hyp(dx, dz), mind = (r + g->r) * 1.05f;
+        if (d < mind && d > 1e-3f) { float k = (mind - d) * .5f * std::min(1.0f, dt * 8) / d, nx = pos.x + dx * k, nz = pos.z + dz * k; if (!E::touche(nx, pos.y + .5f, nz, r, h - .5f)) { pos.x = nx; pos.z = nz; } }
+    }
+    if (pense <= 0) {
+        pense = rnd(.25f, .45f); Cible* n = trouver_cible();
+        if (n) { if (n != cible && n->kind == 0 && type == ZSPECIAL && cri_cd <= 0) cri(n); cible = n; vu_t = 5; }
+        else if (cible && cible->vivant && vu_t > 0) {}                // la proie est hors de portée mais la piste est fraîche : on continue
+        else { if (cible && cible->vivant) alerter(cible->pos, true); cible = nullptr; }   // piste perdue : toute la meute fouille le dernier endroit connu
+    }
     Cible* c = cible; if (c && (!c->vivant || (c->kind == 0 && static_cast<Pilote*>(c)->elimine))) { c = cible = nullptr; }
+    float dm = 1 + (G::menace - 1) * .6f;
+    if (slam_t > 0) {                                                  // géant : le coup au sol se prépare
+        slam_t -= dt; mm.a_bras[0] = mm.a_bras[1] = -165; G::marcher(this, 0, 0, 0, dt);
+        if (slam_t <= 0) { slam(); atk = DELAI; }
+        return;
+    }
     if (c) {
         a_alerte = false; alerte_t = 0; bool haut = c->pos.y - pos.y > 2.5f; rt -= dt;
         bool but_bouge = !route_valide || hyp(c->pos.x - route_but.x, c->pos.z - route_but.z) > 8 || std::fabs(c->pos.y - route_but.y) > 2.5f;
         bool coince = G::watchdog(this, dt, hyp(c->pos.x - pos.x, c->pos.z - pos.z) > 3.0f, hyp(c->pos.x - pos.x, c->pos.z - pos.z));
         if (((haut && (route.empty() || but_bouge)) || bloque > .8f || coince) && rt <= 0) { rt = 2.5f; bloque = 0; route = Nav::route(pos, c->pos, c->pos.y); route_but = c->pos; route_valide = true; if (coince) detour_t = 1.5f; }
-        V3 but = !route.empty() ? route[0] : c->pos; float di = hyp(but.x - pos.x, but.z - pos.z), dc = hyp(c->pos.x - pos.x, c->pos.z - pos.z);
-        if (di > .01f && (dc > 1.2f * TAILLE || !route.empty())) aller_vers(but, dt); else if (di > .01f) G::marcher(this, 0, 0, 0, dt);
-        if (dc < 1.7f * TAILLE && std::fabs(c->pos.y - pos.y) < 2.2f * TAILLE && atk <= 0) { atk = DELAI; c->damage(DEGATS, this); }
+        float dc = hyp(c->pos.x - pos.x, c->pos.z - pos.z); bool bond = false;
+        if (bond_t > 0) {                                              // rapace : bond fulgurant vers la proie
+            bond_t -= dt; V3 d = {c->pos.x - pos.x, 0, c->pos.z - pos.z}; float l = len(d);
+            if (l > .1f) { d = d * (1 / l); yaw = deg(std::atan2(d.x, d.z)); G::marcher(this, d.x, d.z, 20, dt); }
+            mm.penche = 38; bond = true;
+        } else if (type == ZRAPACE && bond_cd <= 0 && dc > 4 && dc < 12 && route.empty() && std::fabs(c->pos.y - pos.y) < 2 && E::visible({pos.x, pos.y + 1.4f, pos.z}, {c->pos.x, c->pos.y + c->h * .6f, c->pos.z})) { bond_t = .4f; bond_cd = rnd(4, 6.5f); }
+        V3 but;
+        if (!route.empty()) but = route[0];
+        else {
+            but = c->pos;
+            if (groupe && groupe->m.size() > 1 && dc > 5) {            // encerclement : chaque zombie arrive par un côté différent
+                V3 dn = norm({c->pos.x - pos.x, 0, c->pos.z - pos.z}); float off = clampf((dc - 4) * .3f, 0, 6) * flanc; but = {c->pos.x - dn.z * off, c->pos.y, c->pos.z + dn.x * off};
+            }
+        }
+        float di = hyp(but.x - pos.x, but.z - pos.z);
+        if (!bond) { if (di > .01f && (dc > 1.2f * TAILLE || !route.empty())) aller_vers(but, dt); else if (di > .01f) G::marcher(this, 0, 0, 0, dt); }
+        if (geant) { if (dc < 4.2f && std::fabs(c->pos.y - pos.y) < 3 && atk <= 0) slam_t = .7f; }
+        else if (dc < 1.7f * TAILLE && std::fabs(c->pos.y - pos.y) < 2.2f * TAILLE && atk <= 0) { atk = DELAI; c->damage(DEGATS * dm, this); }
     } else if (a_alerte) enquete(dt); else errer(dt);
 }
 void Zombie::errer(float dt) {
@@ -908,10 +1141,28 @@ void gestion_zombies_update(float dt) {
     }
 }
 
+void zombies_changer_periode(bool nuit, const std::function<V3()>& pos_fn) {
+    for (auto z : std::vector<Zombie*>(G::zombies)) {
+        if (!z->vivant) continue;
+        if (nuit) { if (z->type == ZJOUR) z->muter(ZNUIT); else if (z->type == ZSPECIAL) z->muter(ZRAPACE); }
+        else { if (z->type == ZNUIT) z->muter(ZJOUR); else if (z->type == ZRAPACE) z->muter(ZSPECIAL); else if (z->type == ZGEANT) G::retirer_zombie(z); }
+    }
+    for (auto& c : composition(nuit)) {                       // on complète jusqu'à la composition de la nouvelle période
+        int n = 0; for (auto z : G::zombies) if (z->vivant && z->type == c.t) n++;
+        int manque = c.total - n; if (manque >= c.tmin) generer_groupes(c.t, manque, c.tmin, c.tmax, pos_fn);
+    }
+}
+
 // ====================================================================== Titan
 static ArmeP titan_nouvelle_arme(Titan* t) { auto a = Armes::pour_titan(t->owner->arme_pour_titan()); a->cadence *= 1.8f; return a; }
+static void titan_appliquer_classe(Titan* t) {              // châssis, arme et module choisis dans l'éditeur de classes de Titan
+    const TitanClasse* c = TITAN_CLASSES.empty() ? nullptr : &TITAN_CLASSES[std::clamp(t->owner->tclasse, 0, (int)TITAN_CLASSES.size() - 1)];
+    int ch = c ? std::clamp(c->chassis, 0, NB_CHASSIS - 1) : 1, mo = c ? c->module : 0;
+    t->hp_max = chassis_hp(ch) * (mo == 1 ? 1.25f : 1.0f); t->hp = t->hp_max; t->vit = chassis_vit(ch) * (mo == 2 ? 1.2f : 1.0f);
+    t->mult_epee = mo == 3 ? 1.4f : 1.0f; t->regen = mo == 4 ? 4.0f : 0.0f; t->teinte = c ? c->teinte : 210; t->echelle = ch == 0 ? .92f : (ch == 2 ? 1.1f : 1.0f);
+}
 Titan::Titan(Pilote* o, V3 sp) : owner(o), spot(sp) {
-    kind = 2; pos = {sp.x, 70, sp.z}; r = 1.6f; h = 6; ia.arme = titan_nouvelle_arme(this); ia.epee = Armes::epee(); G::titans.push_back(this);
+    kind = 2; pos = {sp.x, 70, sp.z}; r = 1.6f; h = 6; titan_appliquer_classe(this); ia.arme = titan_nouvelle_arme(this); ia.epee = Armes::epee(); G::titans.push_back(this);
 }
 void Titan::ordonner(const std::string& o, const V3* p) { ordre = o; a_point = p != nullptr; if (p) point = *p; ia.route.clear(); ia.bloque = 0; ia.a_but = false; }
 void Titan::embarquer() { state = 2; }
@@ -928,7 +1179,7 @@ static bool t_bouger(Titan* t, float dx, float dz, float v, float dt) {
     if (!E::touche(nx, .5f, t->pos.z, 1.6f, 5.5f)) { t->pos.x = nx; ok = true; } if (!E::touche(t->pos.x, .5f, nz, 1.6f, 5.5f)) { t->pos.z = nz; ok = true; } return ok;
 }
 static bool t_marcher(Titan* t, V3 but, float v, float dt) {
-    TitanAuto& ia = t->ia;
+    TitanAuto& ia = t->ia; v *= t->vit;
     if (!ia.a_but || hyp(but.x - ia.but_prec.x, but.z - ia.but_prec.z) > 6) { ia.route.clear(); ia.bloque = 0; ia.a_but = true; ia.but_prec = {but.x, 0, but.z}; }
     if (hyp(but.x - t->pos.x, but.z - t->pos.z) < 2.5f) return true;
     ia.rt -= dt; if (ia.bloque > .8f && ia.rt <= 0) { ia.rt = 3; ia.bloque = 0; ia.route = Nav::vers_sol_gros(t->pos, but); }
@@ -946,6 +1197,7 @@ void Titan::update(float dt) {
         return;
     }
     if (state != 1) return;
+    if (regen > 0 && hp < hp_max) hp = std::min(hp_max, hp + regen * dt);
     Pilote* o = owner; ia.arme->update(dt); ia.epee->update(dt); ia.pense -= dt;
     if (ia.pense <= 0) {
         ia.pense = .4f; if (ia.arme->modele != o->arme_pour_titan()->modele) ia.arme = titan_nouvelle_arme(this);
@@ -994,7 +1246,7 @@ void titan_dessiner(Titan* t) {
         epee_piece = new Piece(baker({{{.3f, .22f, 6.2f}, {0, 0, 3.6f}, hsv(200, .1f, .95f)}, {{1.6f, .3f, .4f}, {0, 0, .9f}, ora}}));
     }
     if (t->state == 2) return;
-    dessiner(*titan_piece, matTRS(t->pos, t->yaw, 1), 0, 0);
+    tint(*titan_piece, hsv((float)t->teinte, .5f, 1.0f)); dessiner(*titan_piece, matTRS(t->pos, t->yaw, t->echelle), 0, 0); tint(*titan_piece, BLANCF);
     if (t->t_epee > 0) { Matrix m = MatrixMultiply(MatrixRotateY(rad(t->epee_a)), MatrixTranslate(0, 5.6f, .2f)); dessiner(*epee_piece, MatrixMultiply(m, matTRS(t->pos, t->yaw, 1)), 0, 0); }
     if (t->state == 0) {
         rlDisableDepthMask(); DrawCube({t->pos.x, t->pos.y + 5, t->pos.z}, 1.6f, 8, 1.6f, {255, 140, 25, 150});

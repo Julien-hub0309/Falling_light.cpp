@@ -3,8 +3,8 @@
 #include "common.hpp"
 
 namespace T {
-enum Action { AVANT, ARRIERE, GAUCHE, DROITE, SAUT, SPRINT, GLISSE, TIR, VISER, RECHARGE, MELEE, ARME1, ARME2, TACTIQUE, GRAPPIN, TITAN, INTERAGIR, SOIN, ARMURE,
-              ORDRE_SUIVRE, ORDRE_GARDER, ORDRE_ALLER, ORDRE_ATTAQUER, REJOUER, NB };
+enum Action { AVANT, ARRIERE, GAUCHE, DROITE, SAUT, SPRINT, GLISSE, TIR, VISER, RECHARGE, MELEE, ARME1, ARME2, ARME3, TACTIQUE, CAPACITE, TITAN, INTERAGIR, SOIN, ARMURE,
+              ORDRE_SUIVRE, ORDRE_GARDER, ORDRE_ALLER, ORDRE_ATTAQUER, CARTE, REJOUER, NB };
 constexpr int SOURIS = 1000;                 // code >= 1000 : bouton de souris (1000 + MOUSE_BUTTON_x)
 bool tenu(Action a);                         // maintenue
 bool presse(Action a);                       // appuyée à cet instant

@@ -7,10 +7,10 @@ static const Def DEFS[NB] = {
     {"avant", "Avancer", KEY_W, KEY_UP}, {"arriere", "Reculer", KEY_S, KEY_DOWN}, {"gauche", "Aller à gauche", KEY_A, KEY_LEFT}, {"droite", "Aller à droite", KEY_D, KEY_RIGHT},
     {"saut", "Sauter / grimper", KEY_SPACE, 0}, {"sprint", "Sprint", KEY_LEFT_SHIFT, 0}, {"glisse", "Glisser", KEY_LEFT_CONTROL, KEY_C},
     {"tir", "Tirer", SOURIS + MOUSE_BUTTON_LEFT, 0}, {"viser", "Viser", SOURIS + MOUSE_BUTTON_RIGHT, 0}, {"recharge", "Recharger", KEY_R, 0}, {"melee", "Attaque de mêlée", KEY_V, 0},
-    {"arme1", "Arme 1", KEY_ONE, 0}, {"arme2", "Arme 2", KEY_TWO, 0}, {"tactique", "Grenade / fumigène", KEY_G, 0}, {"grappin", "Grappin", KEY_X, 0},
+    {"arme1", "Arme 1 (couteau)", KEY_ONE, 0}, {"arme2", "Arme 2 (principale)", KEY_TWO, 0}, {"arme3", "Arme 3 (pistolet)", KEY_Q, 0}, {"tactique", "Grenade / fumigène", KEY_G, 0}, {"capacite", "Capacité tactique", KEY_X, 0},
     {"titan", "Appeler le Titan", KEY_F, 0}, {"interagir", "Embarquer / éjecter", KEY_E, 0}, {"soin", "Kit de soin", KEY_H, 0}, {"armure", "Kit d'armure", KEY_B, 0},
     {"ordre_suivre", "Titan : suivre", KEY_THREE, 0}, {"ordre_garder", "Titan : garder", KEY_FOUR, 0}, {"ordre_aller", "Titan : aller au point", KEY_FIVE, 0}, {"ordre_attaquer", "Titan : attaquer", KEY_SIX, 0},
-    {"rejouer", "Rejouer / retour menu", KEY_R, 0}};
+    {"carte", "Carte : petite / grande / masquée", KEY_M, 0}, {"rejouer", "Rejouer / retour menu", KEY_R, 0}};
 static int C[NB][2];
 static bool init_ = false;
 static void init() { if (!init_) { defauts(); init_ = true; } }
@@ -59,6 +59,7 @@ int capter() {
 void ecrire(FILE* f) { init(); for (int i = 0; i < NB; i++) fprintf(f, "touche %s %d %d\n", DEFS[i].id, C[i][0], C[i][1]); }
 bool lire_ligne(const char* l) {
     char nom_[40]; int a, b; if (sscanf(l, "touche %39s %d %d", nom_, &a, &b) != 3) return false;
+    if (!strcmp(nom_, "grappin")) strcpy(nom_, "capacite");
     for (int i = 0; i < NB; i++) if (!strcmp(DEFS[i].id, nom_)) { init(); C[i][0] = a; C[i][1] = b; return true; }
     return false;
 }

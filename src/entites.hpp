@@ -3,7 +3,7 @@
 #include "etat.hpp"
 #include <memory>
 
-struct Reglages { float sensibilite = 40, fov = 100, fov_vitesse = .8f; bool inverser_y = false; };
+struct Reglages { float sensibilite = 40, fov = 100, fov_vitesse = .8f; bool inverser_y = false; int carte = 1; };   // carte : 0 masquée, 1 petite, 2 grande
 extern Reglages REG;
 
 struct Pilote; struct Titan; struct Zombie; struct Player; struct PiloteIA;
@@ -21,7 +21,7 @@ struct Arme {
     std::string nom, modele; float degats = 10, cadence = .1f; int chargeur = 30, munitions = 30, reserve = 0;   // reserve < 0 = infinie
     float portee = 100, dispersion = .02f, t_recharge = 1.5f, zoom = 0, ads_prec = .4f, recul = .05f, pref = 15, ep = .04f;
     bool autom = false, melee = false, titan = false, explosif = false; float exp_rayon = 0, exp_degats = 0;
-    int plombs = 1; V3 vue{.32f, -.28f, .7f}; Col trace{1, .85f, .3f, 1}; float cool = 0, rech = 0, bruit = RAYON_BRUIT_TIR;
+    int plombs = 1; int acc_o = 0, acc_c = 0, acc_p = 0, acc_ch = 0, acc_cr = 0, acc_mu = 0; bool acc_l = false; V3 vue{.32f, -.28f, .7f}; Col trace{1, .85f, .3f, 1}; float cool = 0, rech = 0, bruit = RAYON_BRUIT_TIR;
     void update(float dt) { cool -= dt; if (rech > 0) { rech -= dt; if (rech <= 0) fin_recharge(); } }
     bool pret() const { return cool <= 0 && rech <= 0; }
     bool recharger() { if (melee || rech > 0 || munitions >= chargeur) return false; if (reserve >= 0 && reserve <= 0) return false; rech = t_recharge; return true; }
@@ -31,7 +31,7 @@ struct Arme {
 };
 using ArmeP = std::shared_ptr<Arme>;
 namespace Armes {
-ArmeP fusil(); ArmeP smg(); ArmeP sniper(); ArmeP shotgun(); ArmeP pistolet(); ArmeP couteau(); ArmeP epee();
+ArmeP fusil(); ArmeP smg(); ArmeP sniper(); ArmeP shotgun(); ArmeP pistolet(); ArmeP couteau(); ArmeP epee(); ArmeP poings(); ArmeP roquettes();
 ArmeP pour_titan(const ArmeP& a);
 ArmeP par_nom(const std::string& n);
 }
@@ -39,11 +39,44 @@ struct Classe { const char* nom; const char* desc; int primaire; const char* tac
 extern const Classe CLASSES[4]; extern const Classe CLASSE_PARCOURS;
 const Classe* classe_aleatoire();
 ArmeP arme_classe(const Classe* c);
+extern const Classe CLASSE_SURVIE;
+
+// ---- personnalisation des classes : accessoires, capacité tactique, classe de Titan
+enum Capacite { CAP_GRAPPIN, CAP_RADAR, CAP_BOUCLIER, CAP_BOOST, CAP_NB };
+constexpr int NB_OPTIQUE = 6, NB_CANON = 5, NB_POIGNEE = 4, NB_CHARGEUR = 4, NB_CROSSE = 3, NB_MUNITIONS = 3;
+extern const char* const CAP_NOMS[CAP_NB]; extern const char* const CAP_DESC[CAP_NB];
+extern const char* const OPTIQUE_NOMS[NB_OPTIQUE]; extern const char* const OPTIQUE_DESC[NB_OPTIQUE];
+extern const char* const CANON_NOMS[NB_CANON]; extern const char* const CANON_DESC[NB_CANON];
+extern const char* const POIGNEE_NOMS[NB_POIGNEE]; extern const char* const POIGNEE_DESC[NB_POIGNEE];
+extern const char* const CHARGEUR_NOMS[NB_CHARGEUR]; extern const char* const CHARGEUR_DESC[NB_CHARGEUR];
+extern const char* const CROSSE_NOMS[NB_CROSSE]; extern const char* const CROSSE_DESC[NB_CROSSE];
+extern const char* const MUNITIONS_NOMS[NB_MUNITIONS]; extern const char* const MUNITIONS_DESC[NB_MUNITIONS];
+struct Accessoires { int optique = 0, canon = 0, poignee = 0, chargeur = 0, crosse = 0, munitions = 0; bool laser = false; };
+struct Loadout { Accessoires acc, pist; int capacite = CAP_GRAPPIN, tactique = -1, titan = 0; };   // tactique : -1 = celle de la classe, 0 frag, 1 fumigène
+constexpr int NB_PERSO = 5, NB_LOADOUTS = 5 + NB_PERSO;   // 0..3 : classes d'origine, 4 : « libre », 5..9 : classes personnalisées
+extern Loadout LOADOUTS[NB_LOADOUTS]; extern int LOADOUT_LIBRE;   // LOADOUT_LIBRE : configuration utilisée par le parcours et la survie
+struct ClassePerso { std::string nom; int primaire = 0, profil = 0; };   // primaire : 0 AR-15, 1 Kriss, 2 DRS-50, 3 pompe ; profil : 0 équilibré, 1 robuste, 2 rapide
+extern ClassePerso CLASSES_PERSO[NB_PERSO]; extern Classe CLASSES_PERSO_C[NB_PERSO];
+extern const char* const PROFIL_NOMS[3]; extern const char* const PROFIL_DESC[3]; extern const char* const PRIMAIRE_NOMS[4];
+void perso_sync();                                // reconstruit les Classe à partir des classes personnalisées
+Loadout* loadout_de(const Pilote* p, const Classe* c);   // nullptr pour les IA
+void appliquer_accessoires(Arme& a, const Accessoires& x);
+ArmeP arme_classe_pour(const Pilote* p, const Classe* c);
+
+// ---- classes de Titan (créées et modifiées par le joueur)
+constexpr int NB_CHASSIS = 3, NB_ARMES_TITAN = 6, NB_MODULES = 5, MAX_TITAN_CLASSES = 8;
+struct TitanClasse { std::string nom; int chassis = 1, arme = 5, module = 0, teinte = 210; };   // arme 5 = celle du pilote
+extern std::vector<TitanClasse> TITAN_CLASSES;
+extern const char* const CHASSIS_NOMS[NB_CHASSIS]; extern const char* const ARME_TITAN_NOMS[NB_ARMES_TITAN];
+extern const char* const MODULE_NOMS[NB_MODULES]; extern const char* const MODULE_DESC[NB_MODULES];
+float chassis_hp(int c); float chassis_vit(int c);
+void titan_classes_defauts();
+LootType loot_effectif(LootType t, bool desarme);   // sans arme : tout butin devient un kit de soin ou d'armure
 
 // ------------------------------------------------------------------ modèles articulés
 struct Humano {
-    Piece jambe, bras, torse, tete, yeux, fusil; bool pilote; Col couleur_tete, couleur_yeux;
-    float a_jambe[2]{0, 0}, a_bras[2]{0, 0}, tete_rz = 0;
+    Piece jambe, mollet, bras, torse, tete, yeux, fusil; bool pilote; Col couleur_tete, couleur_yeux;
+    float a_jambe[2]{0, 0}, a_genou[2]{0, 0}, a_bras[2]{0, 0}, tete_rz = 0, penche = 0, rebond = 0;   // penche : inclinaison vers l'avant (deg), rebond : hauteur de foulée (m)
 };
 void humano_construire(Humano& m, Col veste, Col pantalon, Col peau, bool pilote, Col botte = {.1f, .1f, .1f, 1});
 void humano_dessiner(Humano& m, V3 pos, float yaw, float scale, float flash);
@@ -58,6 +91,7 @@ struct Pilote : Cible {
     const Classe* classe = nullptr; std::vector<ArmeP> armes; int idx = 0;
     int equipe = 0, pts = 0; bool participe = true, arme_depart = false; Col couleur0{1, 1, 1, 1};   // équipe (0 = aucune), points de victoire, présent dans la partie, démarre avec l'arme de classe
     std::string tactique = "frag"; int nb_tactique = 0; float vitesse_mult = 1, mult_melee = 1; CraftData craft;
+    int capacite = CAP_GRAPPIN, tclasse = 0; float cap_cd = 0, cap_t = 0; bool desarme = false;   // capacité tactique choisie, classe de Titan, mode sans arme
     Pilote(const std::string& n, Col c) : nom(n), couleur(c), couleur0(c) { kind = 0; r = .4f; h = 1.8f; vivant = false; }
     Arme* arme() { return armes[idx].get(); }
     void nouvelle_partie(const Classe* c, V3 p);
@@ -71,6 +105,9 @@ struct Pilote : Cible {
     virtual void tick(float dt);
     void choisir_arme(int i) { if (i >= 0 && i < (int)armes.size() && i != idx) { idx = i; sur_changement_arme(); } }
     bool lancer_tactique(V3 origin, V3 vitesse);
+    bool activer_capacite();                  // radar, bouclier, boost (le grappin est géré par Player)
+    void cycler_arme(int dir = 1);
+    float vit_mult() const { return vitesse_mult * ((capacite == CAP_BOOST && cap_t > 0) ? 1.5f : 1.0f); }
     bool titan_actif() const;
     bool appeler_titan();
     ArmeP arme_pour_titan();
@@ -87,7 +124,7 @@ void donner_arme_classe(Pilote* p);
 
 // ------------------------------------------------------------------ Player
 struct Player : Pilote {
-    float pitch = 0, bob = 0, flash_t = 0, melee_t = 0;
+    float pitch = 0, bob = 0, flash_t = 0, melee_t = 0, run_k = 0, roll_run = 0;
     V3 vel{0, 0, 0}; bool grounded = true, wallrunning = false, zoom = false, lunette = false;
     int jumps = 1; float wall_t = 0; V3 wall_n{0, 0, 0}; bool has_wall = false;
     float slide_t = 0, slide_v = 0; V3 slide_dir{0, 0, 1};
@@ -99,6 +136,7 @@ struct Player : Pilote {
     void apres_respawn() override; void avant_mort() override; void sur_degats(Cible*) override; void sur_changement_arme() override;
     void damage(float n, Cible* src = nullptr, bool tete = false) override;
     void tick(float dt) override;
+    void pousser(V3 impulsion);     // projection (coup au sol d'un géant)
     void update(float dt);
     void entrees();              // appuis ponctuels (touches de la frame)
     void embarquer(); void ejecter(bool force = false, Cible* tueur = nullptr);
@@ -134,8 +172,11 @@ struct Zombie : Cible {
     Cible* cible = nullptr; bool a_dest = false; V3 dest{0, 0, 0}; float dest_t = 0, rt = 0, bloque = 0, bonus_detection = 0; V3 route_but{0, 0, 0}; bool route_valide = false;
     std::vector<V3> route; Groupe* groupe = nullptr; bool a_alerte = false; V3 alerte_pos{0, 0, 0}; float alerte_t = 0; bool proche = true;
     Humano* m = nullptr; Humano mm; float j_a = 0;
+    float flanc = 0, bond_t = 0, bond_cd = 0, cri_cd = 0, slam_t = 0, vu_t = 0; bool horde = false;   // encerclement, bond (rapace), hurlement (spécial), coup au sol (géant), mémoire de piste
+    void cri(Cible* n); void slam();
     Zombie(ZType t, V3 p);
-    float vitesse() const { return VIT * MULTVIT * var; }
+    void configurer(ZType t); void muter(ZType t);     // muter : change de type en gardant la proportion de PV (passage jour/nuit)
+    float vitesse() const;
     void alerter(V3 p, bool propage = true);
     Cible* trouver_cible(); bool avancer(float dx, float dz, float dt); void enquete(float dt); void aller_vers(V3 but, float dt);
     void tick(float dt, bool proche); void errer(float dt);
@@ -147,12 +188,13 @@ void generer_groupes(ZType t, int total, int tmin, int tmax, const std::function
 struct CompoZ { ZType t; int total, tmin, tmax; };
 std::vector<CompoZ> composition(bool nuit);
 void gestion_zombies_update(float dt);
+void zombies_changer_periode(bool nuit, const std::function<V3()>& pos_fn);   // jour <-> nuit : les zombies mutent, les manquants arrivent
 
 // ------------------------------------------------------------------ Titan
 struct TitanAuto { Cible* cible = nullptr; float pense = 0, bloque = 0, rt = 0; std::vector<V3> route; bool a_but = false; V3 but_prec{0, 0, 0}; ArmeP arme, epee; };
 struct Titan : Cible {
     Pilote* owner; int state = 0;       // 0 falling, 1 ready, 2 embarque
-    float hp = 400, hp_max = 400, t_epee = 0, epee_a = 0; std::string ordre = "suivre"; bool a_point = false; V3 point{0, 0, 0}; V3 spot{0, 0, 0};
+    float hp = 400, hp_max = 400, t_epee = 0, epee_a = 0, vit = 1, mult_epee = 1, regen = 0, echelle = 1; int teinte = 210; std::string ordre = "suivre"; bool a_point = false; V3 point{0, 0, 0}; V3 spot{0, 0, 0};
     TitanAuto ia;
     Titan(Pilote* o, V3 spot);
     void ordonner(const std::string& o, const V3* p = nullptr);
@@ -167,11 +209,12 @@ void titan_dessiner(Titan* t);
 
 // ------------------------------------------------------------------ grenades
 struct Grenade { Pilote* owner; V3 pos, v; bool frag; float fuse = 2.4f; bool mort = false; };
+struct Bouclier { Pilote* owner; V3 pos; float rayon = 3.2f, vie = 14, hp = 300, t = 0; };   // dôme d'énergie portatif
 
 // ------------------------------------------------------------------ combat / registres
 namespace G {
 extern std::vector<Pilote*> pilotes; extern std::vector<Zombie*> zombies; extern std::vector<Titan*> titans;
-extern std::vector<Grenade*> grenades; extern Player* joueur; extern Partie* partie;
+extern std::vector<Grenade*> grenades; extern std::vector<Bouclier*> boucliers; extern float menace; extern Player* joueur; extern Partie* partie;
 Cible* proprietaire(Cible* s);
 void msg(const std::string& t);
 std::vector<Cible*> toutes_cibles();
@@ -186,6 +229,9 @@ void melee_coup(Cible* p, V3 origin, V3 dir, Arme* a, int& touche);
 bool melee_est_epee(Cible* p);
 void update_grenades(float dt);
 void dessiner_grenades();
+void poser_bouclier(Pilote* p); void update_boucliers(float dt); void dessiner_boucliers();
+Bouclier* bouclier_couvrant(V3 pos, Cible* pour);   // dôme allié qui protège cette position
+void retirer_zombie(Zombie* z);
 Pilote* pilote_de(Cible* c);
 bool allies(Cible* a, Cible* b);          // même pilote, ou même équipe (jamais de tir allié)
 }
@@ -199,4 +245,4 @@ bool joignable(float x, float z, float y);
 }
 // hooks vers l'interface
 void hud_msg(const std::string& t, float ttl = 5);
-void hud_degats(); void hud_touche(bool tete); void hud_banniere(const std::string& t, float d = 3);
+void hud_degats(); void hud_touche(bool tete, bool mort = false, float degats = 0); void hud_banniere(const std::string& t, float d = 3);

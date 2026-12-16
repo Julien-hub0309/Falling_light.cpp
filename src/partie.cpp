@@ -1,21 +1,68 @@
 #include "partie.hpp"
 #include "rlgl.h"
+#include "touches.hpp"
 
 void ui_menu_revenir(); void ui_menu_fermer(); void ui_curseur(bool libre);
 void hud_nuit(bool n);
 
 // ====================================================================== base (mode classique)
+// cycle jour/nuit : 130 s de jour, 20 s de crépuscule, 130 s de nuit, 20 s d'aube (300 s au total)
+static const float CYC_JOUR = 130, CYC_TRANS = 20, CYC_NUIT = 130, CYC_TOTAL = CYC_JOUR + 2 * CYC_TRANS + CYC_NUIT, CYC_NUIT0 = CYC_JOUR + CYC_TRANS;
+float Partie::obscurite(float tc) const {
+    float c = std::fmod(tc, CYC_TOTAL); if (c < 0) c += CYC_TOTAL;
+    if (c < CYC_JOUR) return 0; if (c < CYC_JOUR + CYC_TRANS) return (c - CYC_JOUR) / CYC_TRANS;
+    if (c < CYC_JOUR + CYC_TRANS + CYC_NUIT) return 1; return 1 - (c - (CYC_JOUR + CYC_TRANS + CYC_NUIT)) / CYC_TRANS;
+}
+void Partie::maj_cycle(float) {
+    if (!cycle) return;
+    float k = obscurite(t + t_cycle0);
+    if (std::fabs(k - k_prec) > .004f) { R.maj_jour(k); k_prec = k; }
+    bool n = k >= .5f; if (n != nuit) changer_periode(n);
+}
+void Partie::maj_horde(float dt) {                                  // toutes les ~85 s (jour) / ~55 s (nuit) : une horde surgit et traque un pilote
+    if (!horde) return; t_horde -= dt; if (t_horde > 0) return;
+    t_horde = (nuit ? 55.0f : 85.0f) * rnd(.8f, 1.2f); if ((int)G::zombies.size() > 130) return;
+    std::vector<Pilote*> viv; for (auto p : G::pilotes) if (p->participe && p->vivant && !p->elimine) viv.push_back(p);
+    if (viv.empty()) return;
+    Pilote* cb = RG.choice(viv); float a0 = rnd(0, 6.283f), lim = DEMI_MAP - 6; int ng = nuit ? 3 : 2;
+    for (int k = 0; k < ng; k++) {
+        V3 c{}; bool ok = false;
+        for (int e = 0; e < 25 && !ok; e++) {
+            float a = a0 + k * 2.1f + rnd(-.5f, .5f), d = rnd(55, 85), x = cb->pos.x + std::sin(a) * d, z = cb->pos.z + std::cos(a) * d;
+            if (std::fabs(x) < lim && std::fabs(z) < lim && !E::touche(x, 0, z, 3.5f, 3) && Nav::sol_joignable(x, z)) { c = {x, 0, z}; ok = true; }
+        }
+        if (!ok) c = pos_spawn();
+        double r = rnd01(); std::vector<Zombie*> g;
+        if (nuit) { int geants = 0; for (auto z : G::zombies) if (z->geant) geants++;
+            if (r < .15 && geants < 2) g = creer_groupe(ZGEANT, 1, c, 300); else if (r < .5) g = creer_groupe(ZRAPACE, rndint(2, 3), c, 300); else g = creer_groupe(ZNUIT, rndint(3, 4), c, 300); }
+        else { if (r < .3) g = creer_groupe(ZSPECIAL, rndint(2, 3), c, 300); else g = creer_groupe(ZJOUR, rndint(3, 4), c, 300); }
+        for (auto z : g) z->horde = true;
+    }
+    G::msg("HORDE EN APPROCHE !"); hud_banniere("HORDE !", 2.5f);
+}
+void Partie::changer_periode(bool n) {
+    nuit = n; hud_nuit(n); deficit.clear();
+    G::msg(n ? "LA NUIT TOMBE : zombies enrages, des geants rodent" : "LE JOUR SE LEVE : les zombies ralentissent");
+    hud_banniere(n ? "NUIT" : "JOUR", 2.5f);
+    zombies_changer_periode(n, [this] { return pos_spawn(); });
+}
+std::string Partie::phase_texte() {
+    std::string base = nuit ? "NUIT - zombies enrages" : "JOUR - zombies lents"; if (!cycle) return base;
+    float c = std::fmod(t + t_cycle0, CYC_TOTAL), reste = nuit ? (CYC_JOUR + 2 * CYC_TRANS + CYC_NUIT - 10 - c) : (c < CYC_JOUR + CYC_TRANS / 2 ? CYC_JOUR + CYC_TRANS / 2 - c : CYC_TOTAL + CYC_JOUR + CYC_TRANS / 2 - c);
+    int r = std::max(0, (int)reste); char b[64]; snprintf(b, sizeof b, "  (%s dans %d:%02d)", nuit ? "jour" : "nuit", r / 60, r % 60); return base + b;
+}
 void Partie::appliquer_ciel(int nf) { bool n = nf < 0 ? nuit : (nf != 0); R.maj_jour(n ? 1.0f : 0.0f); hud_nuit(n); }
 void Partie::ouvrir_menu() {
-    en_cours = fini = pause = false; G::reset_entites(); vider_visuels(); FX::vider(); appliquer_ciel(0); ui_menu_revenir(); ui_curseur(true); hud_banniere("");
+    en_cours = fini = pause = false; G::menace = 1; G::reset_entites(); vider_visuels(); FX::vider(); appliquer_ciel(0); ui_menu_revenir(); ui_curseur(true); hud_banniere("");
 }
 void Partie::demarrer(const Classe* c) {
-    G::reset_entites(); FX::vider(); taches.clear(); t = 0; a_detect = false; deficit.clear(); fini = pause = false; resultat.clear();
+    G::reset_entites(); FX::vider(); taches.clear(); t = 0; t_cycle0 = nuit ? CYC_NUIT0 : 0.0f; k_prec = -1; t_horde = 70; G::menace = 1; for (auto p : G::pilotes) p->desarme = false; a_detect = false; deficit.clear(); fini = pause = false; resultat.clear();
     for (Loot* l : E::loots) { if (l->temporaire) { l->actif = false; l->vie = 0; } else l->actif = true; }
     E::loots.erase(std::remove_if(E::loots.begin(), E::loots.end(), [](Loot* l) { if (l->temporaire) { delete l; return true; } return false; }), E::loots.end());
     en_cours = true; preparer_pilotes(c); appliquer_ciel(); lancer_zombies(); ui_menu_fermer(); ui_curseur(false);
     hud_banniere(titre, 3); G::msg(description);
     G::msg(!nuit ? "JOUR : zombies lents, les tirs attirent les spéciaux" : "NUIT : zombies enragés, les tirs attirent les rapaces");
+    if (cycle) G::msg("Le jour et la nuit alternent pendant la partie");
 }
 void Partie::preparer_pilotes(const Classe* c) {
     std::vector<V3> sp = E::spawns; RG.shuffle(sp); int i = 0;
@@ -44,7 +91,7 @@ void Partie::lancer_zombies() { for (auto& c : composition(nuit)) generer_groupe
 void Partie::mort_zombie(Zombie* z, Cible* src) {
     Pilote* k = G::pilote_de(src); if (k) { k->score += 1; k->kills += 1; }
     if (actif()) {
-        if (!z->geant) { deficit[z->type]++; if (renfort_par_mort()) plus_tard(delai_renfort(), [this] { renforts(); }); }
+        if (!z->geant && !z->horde) { deficit[z->type]++; if (renfort_par_mort()) plus_tard(delai_renfort(), [this] { renforts(); }); }
         if (rnd01() < .12 && loot_actif) E::nouveau_loot(z->pos, -1, true);
     }
 }
@@ -91,7 +138,8 @@ void Partie::update(float dt) {
     t += dt;
     if (loot_actif) { acc_loot += dt; if (acc_loot >= .1f) { ramassage(acc_loot); acc_loot = 0; } }
     for (size_t i = 0; i < taches.size();) { if (taches[i].first <= t) { auto fn = taches[i].second; taches.erase(taches.begin() + i); fn(); } else i++; }
-    maj_mode(dt); if (!fini) verifier_fin();
+    G::menace = 1.0f + std::min(t, (float)DUREE_PARTIE) / DUREE_PARTIE * .5f;   // les zombies deviennent plus coriaces, rapides et dangereux au fil de la partie (jusqu'à +50 % de PV)
+    maj_cycle(dt); maj_horde(dt); maj_mode(dt); if (!fini) verifier_fin();
 }
 void ramassage(float dt) {
     for (auto p : G::pilotes) craft_auto(p);
@@ -157,7 +205,7 @@ void PartieControle::dessiner_visuels() {
 
 // ====================================================================== parcours
 static const int NB_POINTS = 8; static const float TEMPS_DEPART = 12, VITESSE_REF = 7, MARGE = 12, RAYON_POINT = 5;
-PartieParcours::PartieParcours() { nom_mode = "parcours"; titre = "PARCOURS"; description = "Couteau seulement : passe tous les points dans le temps imparti"; loot_actif = false; }
+PartieParcours::PartieParcours() { horde = false; nom_mode = "parcours"; titre = "PARCOURS"; description = "Couteau seulement : passe tous les points dans le temps imparti"; loot_actif = false; }
 void PartieParcours::demarrer(const Classe*) { points.clear(); idx = 0; tues = 0; reussi = false; t_vague = 3; temps_total = 0; Partie::demarrer(&CLASSE_PARCOURS); }
 void PartieParcours::preparer_pilotes(const Classe*) {
     std::vector<V3> sp = E::spawns; RG.shuffle(sp);
@@ -250,7 +298,7 @@ static const Col COUL_EQ[3] = {{1, 1, 1, 1}, {.15f, .45f, 1, 1}, {1, .55f, .1f, 
 static const char* NOM_EQ[3] = {"", "BLEU", "ORANGE"};
 PartieDM::PartieDM(bool eq) : par_equipe(eq) {
     equipes = eq; loot_actif = false;
-    if (eq) { nom_mode = "mortequipe"; titre = "MATCH À MORT PAR ÉQUIPE"; description = "Bleus contre Oranges : pilote +5, Titan +10, zombie +1. Premier camp à 150 pts !"; }
+    if (eq) { nom_mode = "mortequipe"; titre = "MATCH À MORT PAR ÉQUIPE"; description = "Bleus contre Oranges : pilote +5, Titan +10, zombie +1. Premier camp à 650 pts !"; }
     else { nom_mode = "melee"; titre = "MÊLÉE GÉNÉRALE"; description = "Chacun pour soi : pilote +5, Titan +10, zombie +1. Premier à 150 pts !"; }
 }
 int PartieDM::total_equipe(int e) { int t = 0; for (auto p : G::pilotes) if (p->participe && p->equipe == e) t += p->pts; return t; }
@@ -259,7 +307,7 @@ std::vector<Pilote*> PartieDM::pilotes_actifs() { std::vector<Pilote*> r; for (a
 void PartieDM::preparer_pilotes(const Classe* c) {
     int n = par_equipe ? 20 : 10;
     for (size_t k = 0; k < G::pilotes.size(); k++) {
-        Pilote* p = G::pilotes[k]; p->pts = 0; p->participe = (int)k < n; p->arme_depart = true;
+        Pilote* p = G::pilotes[k]; p->pts = 0; p->participe = (int)k < n; p->arme_depart = true; choix_classe = false;
         if (!p->participe) { p->equipe = 0; p->vivant = false; p->elimine = true; continue; }
         p->equipe = par_equipe ? (k < 10 ? 1 : 2) : 0;                // le joueur est dans l'équipe bleue
         if (auto ia = dynamic_cast<PiloteIA*>(p)) ia->recolorer(par_equipe ? COUL_EQ[p->equipe] : hsv(fmodf((float)k * 37.0f, 360.0f), .85f, 1.0f));
@@ -293,7 +341,13 @@ void PartieDM::mort_pilote(Pilote* v, Cible* src) {
     if (ennemi) { k->pts += PTS_PILOTE; k->score += PTS_PILOTE; k->kills++; stat_pilotes++; }
     if (v == G::joueur) G::msg(ennemi ? k->nom + " t'a éliminé" : "Les zombies t'ont tué");
     else if (ennemi && k == G::joueur) G::msg("Pilote éliminé : " + v->nom + " (+" + std::to_string(PTS_PILOTE) + ")");
-    v->attente = true; plus_tard(4, [this, v] { reapparaitre(v); });    // pas d'élimination : on revient toujours
+    v->attente = true;                                              // pas d'élimination : on revient toujours
+    if (v == G::joueur) { choix_classe = true; t_mort_j = t; plus_tard(15, [this] { if (choix_classe) choisir_classe(nullptr); }); }   // le joueur choisit sa classe (15 s max)
+    else plus_tard(4, [this, v] { reapparaitre(v); });
+}
+void PartieDM::choisir_classe(const Classe* c) {                    // nullptr = garder la même classe
+    if (!choix_classe) return; choix_classe = false; Pilote* v = G::joueur; if (c) v->classe = c;
+    float reste = std::max(.3f, 4 - (t - t_mort_j)); plus_tard(reste, [this, v] { reapparaitre(v); });
 }
 void PartieDM::mort_titan(Titan* t, Cible* src) {
     Pilote* k = G::pilote_de(src); if (!k || !k->participe || k == t->owner || G::allies(k, t->owner)) return;
@@ -305,8 +359,8 @@ void PartieDM::verifier_fin() {
     char b[160];
     if (par_equipe) {
         int a = total_equipe(1), o = total_equipe(2);
-        if (a >= SCORE_VICTOIRE || o >= SCORE_VICTOIRE || t >= DUREE_PARTIE) {
-            const char* raison = (a >= SCORE_VICTOIRE || o >= SCORE_VICTOIRE) ? "objectif atteint" : "temps écoulé";
+        if (a >= SCORE_VICTOIRE_EQUIPE || o >= SCORE_VICTOIRE_EQUIPE || t >= DUREE_EQUIPE) {
+            const char* raison = (a >= SCORE_VICTOIRE_EQUIPE || o >= SCORE_VICTOIRE_EQUIPE) ? "objectif atteint" : "temps écoulé";
             if (a == o) snprintf(b, sizeof b, "MATCH NUL  (%d - %d)", a, o);
             else snprintf(b, sizeof b, "%s  Équipe %s gagne  (%d - %d, %s)", a > o ? "VICTOIRE !" : "DÉFAITE", a > o ? "bleue" : "orange", a, o, raison);
             terminer(b);
@@ -322,7 +376,7 @@ void PartieDM::verifier_fin() {
 }
 std::string PartieDM::info_mode() {
     Pilote* j = G::joueur; char b[160];
-    if (par_equipe) { snprintf(b, sizeof b, "BLEU %d  -  ORANGE %d   (premier à %d)", total_equipe(1), total_equipe(2), SCORE_VICTOIRE); return b; }
+    if (par_equipe) { snprintf(b, sizeof b, "BLEU %d  -  ORANGE %d   (premier à %d)", total_equipe(1), total_equipe(2), SCORE_VICTOIRE_EQUIPE); return b; }
     auto c = classement(); int rang = 1; for (size_t i = 0; i < c.size(); i++) if (c[i] == j) rang = (int)i + 1;
     snprintf(b, sizeof b, "Premier à %d pts  -  tu as %d pts  (%de sur %d)", SCORE_VICTOIRE, j->pts, rang, (int)c.size()); return b;
 }
@@ -340,9 +394,77 @@ bool PartieDM::objectif_ia(Pilote* p, V3& o) {
     Pilote* cible = c[RG.randbelow((uint32_t)std::min<size_t>(3, c.size()))].second; o = cible->pos; return true;
 }
 
+
+// ====================================================================== survie : aucune arme, seulement des kits de soin et d'armure
+PartieSurvie::PartieSurvie() {
+    horde = false; nom_mode = "survie"; titre = "SURVIE"; loot_actif = true;
+    description = "Aucune arme : fuis les zombies, ramasse des kits de soin et d'armure, survis 10 minutes";
+}
+void PartieSurvie::demarrer(const Classe*) { t_kit = 4; t_vague = 25; vagues = 0; kit_alt = 0; Partie::demarrer(&CLASSE_SURVIE); }
+void PartieSurvie::preparer_pilotes(const Classe*) {
+    std::vector<V3> sp = E::spawns; RG.shuffle(sp);
+    for (Pilote* p : G::pilotes) {
+        p->equipe = 0; p->pts = 0; p->arme_depart = false; p->participe = p == G::joueur; p->desarme = p == G::joueur;
+        if (auto ia = dynamic_cast<PiloteIA*>(p)) ia->recolorer(ia->couleur0);
+        if (p == G::joueur) p->nouvelle_partie(&CLASSE_SURVIE, sp[0]); else { p->vivant = false; p->elimine = true; }
+    }
+}
+void PartieSurvie::lancer_zombies() {                              // les zombies ne meurent presque jamais ici : départ à moitié de la composition normale
+    for (auto& c : composition(nuit)) generer_groupes(c.t, std::max(c.tmin * 2, c.total / 2), c.tmin, c.tmax, [this] { return pos_spawn(); });
+}
+V3 PartieSurvie::pos_kit() {
+    Pilote* j = G::joueur; float lim = DEMI_MAP - 6;
+    for (int k = 0; k < 40; k++) {
+        float a = rnd(0, 6.283f), d = rnd(14, 45), x = j->pos.x + std::sin(a) * d, z = j->pos.z + std::cos(a) * d;
+        if (std::fabs(x) < lim && std::fabs(z) < lim && !E::touche(x, 0, z, 1.0f, 2) && Nav::sol_joignable(x, z)) return {x, 0, z};
+    }
+    return E::point_libre(1.0f, {j->pos}, 15);
+}
+V3 PartieSurvie::pos_vague() {
+    Pilote* j = G::joueur; float lim = DEMI_MAP - 6;
+    for (int k = 0; k < 30; k++) {
+        float a = rnd(0, 6.283f), d = rnd(40, 70), x = j->pos.x + std::sin(a) * d, z = j->pos.z + std::cos(a) * d;
+        if (std::fabs(x) < lim && std::fabs(z) < lim && !E::touche(x, 0, z, 3.5f, 3) && Nav::sol_joignable(x, z)) return {x, 0, z};
+    }
+    return E::point_libre(3.5f, {j->pos}, 35);
+}
+void PartieSurvie::groupe_vague() {
+    V3 c = pos_vague(); double n = rnd01(); bool tard = t > 300;
+    if (!nuit) { if (n < (tard ? .45 : .25)) creer_groupe(ZSPECIAL, rndint(2, 3), c, 80); else creer_groupe(ZJOUR, rndint(3, 4), c, 80); }
+    else {
+        int geants = 0; for (auto z : G::zombies) if (z->geant) geants++;
+        if (n < .12 && geants < 3) creer_groupe(ZGEANT, 1, c, 80); else if (n < .45) creer_groupe(ZRAPACE, rndint(2, 3), c, 80); else creer_groupe(ZNUIT, rndint(3, 4), c, 80);
+    }
+}
+void PartieSurvie::maj_mode(float dt) {
+    Pilote* j = G::joueur; if (!j->vivant) return;
+    t_kit -= dt; t_vague -= dt;
+    if (t_kit <= 0) {                                               // un kit apparaît régulièrement près du joueur, en alternant soin / armure
+        t_kit = 16; int type = (kit_alt++ % 2) ? L_ARMURE : L_SOIN; E::nouveau_loot(pos_kit(), type, true);
+        G::msg(type == L_SOIN ? "Un kit de soin est apparu pres de toi" : "Un kit d'armure est apparu pres de toi");
+    }
+    if (t_vague <= 0) {                                             // vagues de plus en plus rapprochées
+        t_vague = std::max(14.0f, 34.0f - vagues * 1.5f) * rnd(.85f, 1.15f); vagues++;
+        if ((int)G::zombies.size() < std::min(90, 45 + vagues * 3)) groupe_vague();
+    }
+}
+void PartieSurvie::mort_pilote(Pilote* v, Cible*) { if (v == G::joueur && v->vivant) { v->mourir(); finir_survie(false); } }
+void PartieSurvie::verifier_fin() { if (!fini && t >= DUREE_PARTIE) finir_survie(true); }
+void PartieSurvie::finir_survie(bool gagne) {
+    fini = true; ui_curseur(true); int tt = (int)t; const CraftData& d = G::joueur->craft; char b[220];
+    if (gagne) { snprintf(b, sizeof b, "VICTOIRE !  Tu as survecu 10 minutes  (kits ramasses : %d soin, %d armure)", d.vert, d.bleu); hud_banniere("SURVECU !", 5); }
+    else { snprintf(b, sizeof b, "MORT apres %d:%02d  (kits ramasses : %d soin, %d armure)", tt / 60, tt % 60, d.vert, d.bleu); hud_banniere("MORT", 5); }
+    resultat = b;
+}
+std::string PartieSurvie::lignes_score(Pilote* j) {
+    int tt = (int)t; return "Survie : " + std::to_string(tt / 60) + ":" + (tt % 60 < 10 ? "0" : "") + std::to_string(tt % 60) + " / 10:00\nKits  soin : " + std::to_string(j->craft.kits_soin) + "   armure : " + std::to_string(j->craft.kits_armure) + "\nZombies : " + std::to_string(G::zombies.size());
+}
+std::string PartieSurvie::info_mode() { return "AUCUNE ARME - fuis, utilise ta capacite et tes kits [" + T::nom(T::SOIN) + "] soin  [" + T::nom(T::ARMURE) + "] armure"; }
+
 Partie* creer_partie(const std::string& mode, bool nuit) {
     Partie* p;
     if (mode == "controle") p = new PartieControle(); else if (mode == "parcours") p = new PartieParcours();
-    else if (mode == "mortequipe") p = new PartieDM(true); else if (mode == "melee") p = new PartieDM(false); else p = new Partie();
+    else if (mode == "mortequipe") p = new PartieDM(true); else if (mode == "melee") p = new PartieDM(false); else if (mode == "survie") p = new PartieSurvie();
+    else { p = new Partie(); p->cycle = true; p->description = "Survis, tue des zombies (+1) et vole les points des pilotes. Le jour et la nuit alternent"; }
     p->nuit = nuit; return p;
 }

@@ -1,0 +1,1 @@
+-I"/src/build-win/_deps/raylib-src/src" -isystem "/src/build-win/_deps/raylib-src/src/external/glfw/include"
